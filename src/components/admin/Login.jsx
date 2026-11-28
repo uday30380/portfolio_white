@@ -42,61 +42,63 @@ const Login = () => {
         const trimmedPass = password.trim();
 
         try {
-            const isEmail = trimmedInput.includes('@');
-            const isRecognizedAdminEmail = ADMIN_EMAILS.some(
-                adminEmail => adminEmail.toLowerCase() === trimmedInput.toLowerCase()
-            );
-            const isRecognizedAdminPass = ADMIN_PASSWORDS.includes(trimmedPass);
+            // 1. Check against Firestore admin credentials (from content/portfolioData)
+            let matchedCustomAdmin = false;
+            try {
+                const docRef = doc(db, 'content', 'portfolioData');
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const adminCreds = data.settings?.adminCredentials;
+                    if (adminCreds) {
+                        const usernameMatches = 
+                            (adminCreds.username && adminCreds.username.trim().toLowerCase() === trimmedInput.toLowerCase()) ||
+                            (trimmedInput.toLowerCase() === 'admin') ||
+                            ADMIN_EMAILS.some(ae => ae.toLowerCase() === trimmedInput.toLowerCase());
 
-            // 1. Direct admin email login with designated admin passwords
-            if (isRecognizedAdminEmail && isRecognizedAdminPass) {
-                try {
-                    await signInWithEmailAndPassword(auth, trimmedInput, trimmedPass);
-                    navigate('/admin');
-                    return;
-                } catch (authErr) {
-                    console.warn("Direct Firebase Auth sign-in failed, falling back to authenticated proxy session:", authErr.code);
-                    await signInWithProxy();
-                    navigate('/admin');
-                    return;
-                }
-            }
+                        const passwordMatches = 
+                            (adminCreds.password && adminCreds.password === trimmedPass) ||
+                            (Array.isArray(adminCreds.allowedPasswords) && adminCreds.allowedPasswords.includes(trimmedPass)) ||
+                            ADMIN_PASSWORDS.includes(trimmedPass);
 
-            // 2. Standard email login
-            if (isEmail) {
-                await signInWithEmailAndPassword(auth, trimmedInput, trimmedPass);
-                navigate('/admin');
-            } else {
-                // 3. Username login ('admin' or username stored in Firestore)
-                let isValid = false;
-
-                if (trimmedInput.toLowerCase() === 'admin' && isRecognizedAdminPass) {
-                    isValid = true;
-                } else {
-                    const docRef = doc(db, 'content', 'portfolioData');
-                    const docSnap = await getDoc(docRef);
-
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        const adminCreds = data.settings?.adminCredentials;
-
-                        if (adminCreds && adminCreds.username === trimmedInput) {
-                            if (adminCreds.password === trimmedPass ||
-                                (Array.isArray(adminCreds.allowedPasswords) && adminCreds.allowedPasswords.includes(trimmedPass)) ||
-                                isRecognizedAdminPass) {
-                                isValid = true;
-                            }
+                        if (usernameMatches && passwordMatches) {
+                            matchedCustomAdmin = true;
                         }
                     }
                 }
-
-                if (isValid) {
-                    await signInWithProxy();
-                    navigate('/admin');
-                } else {
-                    throw new Error("Invalid username or password");
-                }
+            } catch (fetchErr) {
+                console.warn("Could not check Firestore admin credentials:", fetchErr);
             }
+
+            // 2. Also check against static fallback admin credentials
+            const matchedStaticAdmin = 
+                (ADMIN_EMAILS.some(ae => ae.toLowerCase() === trimmedInput.toLowerCase()) || trimmedInput.toLowerCase() === 'admin') &&
+                ADMIN_PASSWORDS.includes(trimmedPass);
+
+            if (matchedCustomAdmin || matchedStaticAdmin) {
+                // If it looks like an email, attempt direct Firebase Auth sign-in first
+                if (trimmedInput.includes('@')) {
+                    try {
+                        await signInWithEmailAndPassword(auth, trimmedInput, trimmedPass);
+                        navigate('/admin');
+                        return;
+                    } catch {
+                        // Direct Firebase Auth failed (e.g. password mismatch in Auth service), fall back to proxy session
+                    }
+                }
+                await signInWithProxy();
+                navigate('/admin');
+                return;
+            }
+
+            // 3. If not matched custom/static admin, attempt standard Firebase Auth
+            if (trimmedInput.includes('@')) {
+                await signInWithEmailAndPassword(auth, trimmedInput, trimmedPass);
+                navigate('/admin');
+                return;
+            }
+
+            throw new Error("Invalid username or password");
         } catch (err) {
             if (ADMIN_EMAILS.includes(trimmedInput) && trimmedPass === AUTO_PROVISION_PASSWORD) {
                 try {
