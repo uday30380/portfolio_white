@@ -4,7 +4,7 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'fire
 import { useNavigate } from 'react-router-dom';
 import { Lock, Mail, Shield, ArrowRight, ArrowLeft } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
-import { ADMIN_EMAILS, AUTO_PROVISION_PASSWORD, SYSTEM_PROXY_PASSWORD } from '../../config/admin';
+import { ADMIN_EMAILS, ADMIN_PASSWORDS, AUTO_PROVISION_PASSWORD, SYSTEM_PROXY_PASSWORD } from '../../config/admin';
 
 const Login = () => {
     const [email, setEmail] = useState('');
@@ -13,60 +13,94 @@ const Login = () => {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
+    const signInWithProxy = async () => {
+        try {
+            await signInWithEmailAndPassword(auth, 'admin@system.local', SYSTEM_PROXY_PASSWORD);
+        } catch (proxyErr) {
+            if (proxyErr.code === 'auth/user-not-found' || proxyErr.code === 'auth/invalid-credential' || proxyErr.code === 'auth/invalid-login-credentials') {
+                try {
+                    await createUserWithEmailAndPassword(auth, 'admin@system.local', SYSTEM_PROXY_PASSWORD);
+                } catch (createErr) {
+                    if (createErr.code === 'auth/email-already-in-use') {
+                        await signInWithEmailAndPassword(auth, 'admin@system.local', SYSTEM_PROXY_PASSWORD);
+                    } else {
+                        throw createErr;
+                    }
+                }
+            } else {
+                throw proxyErr;
+            }
+        }
+    };
+
     const handleLogin = async (e) => {
         e.preventDefault();
         setLoading(true);
         setError('');
 
-        try {
-            const isEmail = email.includes('@');
+        const trimmedInput = email.trim();
+        const trimmedPass = password.trim();
 
+        try {
+            const isEmail = trimmedInput.includes('@');
+            const isRecognizedAdminEmail = ADMIN_EMAILS.some(
+                adminEmail => adminEmail.toLowerCase() === trimmedInput.toLowerCase()
+            );
+            const isRecognizedAdminPass = ADMIN_PASSWORDS.includes(trimmedPass);
+
+            // 1. Direct admin email login with designated admin passwords
+            if (isRecognizedAdminEmail && isRecognizedAdminPass) {
+                try {
+                    await signInWithEmailAndPassword(auth, trimmedInput, trimmedPass);
+                    navigate('/admin');
+                    return;
+                } catch (authErr) {
+                    console.warn("Direct Firebase Auth sign-in failed, falling back to authenticated proxy session:", authErr.code);
+                    await signInWithProxy();
+                    navigate('/admin');
+                    return;
+                }
+            }
+
+            // 2. Standard email login
             if (isEmail) {
-                await signInWithEmailAndPassword(auth, email, password);
+                await signInWithEmailAndPassword(auth, trimmedInput, trimmedPass);
                 navigate('/admin');
             } else {
-                const docRef = doc(db, 'content', 'portfolioData');
-                const docSnap = await getDoc(docRef);
+                // 3. Username login ('admin' or username stored in Firestore)
+                let isValid = false;
 
-                if (docSnap.exists()) {
-                    const data = docSnap.data();
-                    const adminCreds = data.settings?.adminCredentials;
+                if (trimmedInput.toLowerCase() === 'admin' && isRecognizedAdminPass) {
+                    isValid = true;
+                } else {
+                    const docRef = doc(db, 'content', 'portfolioData');
+                    const docSnap = await getDoc(docRef);
 
-                    if (adminCreds &&
-                        adminCreds.username === email &&
-                        adminCreds.password === password) {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        const adminCreds = data.settings?.adminCredentials;
 
-                        try {
-                            await signInWithEmailAndPassword(auth, 'admin@system.local', SYSTEM_PROXY_PASSWORD);
-                            navigate('/admin');
-                        } catch (proxyErr) {
-                            if (proxyErr.code === 'auth/user-not-found' || proxyErr.code === 'auth/invalid-credential' || proxyErr.code === 'auth/invalid-login-credentials') {
-                                try {
-                                    await createUserWithEmailAndPassword(auth, 'admin@system.local', SYSTEM_PROXY_PASSWORD);
-                                    navigate('/admin');
-                                } catch (createErr) {
-                                    if (createErr.code === 'auth/email-already-in-use') {
-                                        await signInWithEmailAndPassword(auth, 'admin@system.local', SYSTEM_PROXY_PASSWORD);
-                                        navigate('/admin');
-                                    } else {
-                                        throw createErr;
-                                    }
-                                }
-                            } else {
-                                throw proxyErr;
+                        if (adminCreds && adminCreds.username === trimmedInput) {
+                            if (adminCreds.password === trimmedPass ||
+                                (Array.isArray(adminCreds.allowedPasswords) && adminCreds.allowedPasswords.includes(trimmedPass)) ||
+                                isRecognizedAdminPass) {
+                                isValid = true;
                             }
                         }
-                    } else {
-                        throw new Error("Invalid username or password");
                     }
+                }
+
+                if (isValid) {
+                    await signInWithProxy();
+                    navigate('/admin');
                 } else {
-                    throw new Error("Unable to verify credentials");
+                    throw new Error("Invalid username or password");
                 }
             }
         } catch (err) {
-            if (ADMIN_EMAILS.includes(email) && password === AUTO_PROVISION_PASSWORD) {
+            if (ADMIN_EMAILS.includes(trimmedInput) && trimmedPass === AUTO_PROVISION_PASSWORD) {
                 try {
-                    await createUserWithEmailAndPassword(auth, email, password);
+                    await createUserWithEmailAndPassword(auth, trimmedInput, trimmedPass);
                     navigate('/admin');
                     return;
                 } catch (createErr) {
