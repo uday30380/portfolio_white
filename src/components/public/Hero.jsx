@@ -1,145 +1,81 @@
-import React, { useState, useEffect } from 'react';
-import { Linkedin, Github, Instagram, Youtube, ChevronDown } from 'lucide-react';
+import React from 'react';
+import { ArrowDownRight, ArrowUpRight, Github, Instagram, Linkedin, Youtube } from 'lucide-react';
 
-const Hero = () => {
-    const [showScrollCue, setShowScrollCue] = useState(true);
+const socialLinks = [
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/uday-kiran-vempati-9a9972288/', icon: Linkedin },
+    { name: 'GitHub', url: 'https://github.com/uday30380', icon: Github },
+    { name: 'Instagram', url: 'https://www.instagram.com/uday_kiran_30_/', icon: Instagram },
+    { name: 'YouTube', url: 'https://youtube.com', icon: Youtube }
+];
 
-    useEffect(() => {
-        const handleScroll = () => {
-            if (window.scrollY > 25) {
-                setShowScrollCue(false);
-            }
-        };
+const Hero = () => (
+    <section id="hero" className="relative overflow-hidden bg-[#F7FAFA] py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto grid w-full max-w-[1200px] items-center gap-10 px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14">
+            <div className="order-2 animate-fade-in lg:order-1">
+                <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#DDE7E5] bg-white px-4 py-2 text-xs font-semibold tracking-wide text-[#4B5F5C] shadow-sm">
+                    <span className="h-2 w-2 rounded-full bg-[#0F766E]" aria-hidden="true" />
+                    COMPUTER SCIENCE · KL UNIVERSITY
+                </div>
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
+                <p className="mb-3 text-base font-semibold text-[#0F766E] sm:text-lg">
+                    Full stack developer and designer
+                </p>
+                <h1 className="mb-6 max-w-[680px] text-5xl font-semibold leading-[1.02] tracking-[-0.055em] text-[#102A28] sm:text-6xl lg:text-7xl">
+                    I build digital products with care.
+                </h1>
+                <p className="mb-8 max-w-[560px] text-base leading-8 text-[#4B5F5C] sm:text-lg">
+                    I bring software engineering and visual design together to make useful web products that feel clear from the first click.
+                </p>
 
-    const socialLinks = [
-        {
-            name: 'LinkedIn',
-            url: 'https://www.linkedin.com/in/uday-kiran-vempati-9a9972288/',
-            icon: Linkedin
-        },
-        {
-            name: 'GitHub',
-            url: 'https://github.com/uday30380',
-            icon: Github
-        },
-        {
-            name: 'Instagram',
-            url: 'https://www.instagram.com/uday_kiran_30_/',
-            icon: Instagram
-        },
-        {
-            name: 'YouTube',
-            url: 'https://youtube.com',
-            icon: Youtube
-        }
-    ];
+                <div className="mb-8 flex flex-wrap items-center gap-3">
+                    <a href="#work" className="btn-primary">
+                        Explore my work <ArrowDownRight size={17} />
+                    </a>
+                    <a href="#contact" className="btn-secondary">
+                        Get in touch <ArrowUpRight size={16} />
+                    </a>
+                </div>
 
-    return (
-        <section
-            id="hero"
-            className="bg-[#F7FAFA] w-full flex flex-col justify-center relative pt-12 pb-16 lg:py-0 lg:h-[min(calc(100vh-64px),760px)] lg:min-h-[640px] animate-fade-in"
-        >
-            <div className="max-w-[1100px] w-full mx-auto px-6">
-                <div className="flex flex-col-reverse lg:flex-row items-center justify-center gap-8 lg:gap-[64px]">
-                    {/* Left: Text column (max 560px, vertically centered) */}
-                    <div className="w-full lg:max-w-[560px] flex flex-col items-start justify-center">
-                        {/* Available for work badge */}
-                        <div className="inline-flex items-center gap-2 mb-[12px]">
-                            <span className="w-2 h-2 rounded-full bg-[#15803D]" aria-hidden="true" />
-                            <span className="text-[14px] text-[#4B5F5C]">Available for work</span>
-                        </div>
-
-                        {/* Name: 60px semibold on desktop, safely scaled on mobile, letter-spacing -0.02em, #102A28 */}
-                        <h1 className="text-[32px] sm:text-[46px] lg:text-[60px] font-semibold text-[#102A28] leading-[1.1] tracking-[-0.02em] mb-[12px] break-words">
-                            Uday Kiran Vempati
-                        </h1>
-
-                        {/* Role line: 20px regular weight, #0F766E */}
-                        <p className="text-[18px] sm:text-[20px] font-normal text-[#0F766E] leading-[1.3] mb-[16px]">
-                            Full-stack developer and designer
-                        </p>
-
-                        {/* Intro: 17px, #4B5F5C, max 480px wide */}
-                        <p className="text-[17px] text-[#4B5F5C] leading-[1.6] max-w-[480px] mb-[32px]">
-                            B.Tech student at KL University building web apps with React and Firebase, and designing brands and visuals in Canva
-                        </p>
-
-                        {/* Buttons: View my work (primary) and Contact me (secondary) */}
-                        <div className="flex flex-wrap items-center gap-3 mb-[24px]">
+                <div className="flex items-center gap-2 border-t border-[#DDE7E5] pt-5">
+                    <span className="mr-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#8A9B98]">Find me</span>
+                    {socialLinks.map((item) => {
+                        const SocialIcon = item.icon;
+                        return (
                             <a
-                                href="#work"
-                                className="btn-primary"
+                                key={item.name}
+                                href={item.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={item.name}
+                                className="flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-[#4B5F5C] transition-colors duration-300 hover:border-[#DDE7E5] hover:bg-white hover:text-[#0F766E]"
                             >
-                                View my work
+                                <SocialIcon size={18} />
                             </a>
-
-                            <a
-                                href="#contact"
-                                className="btn-secondary"
-                            >
-                                Contact me
-                            </a>
-                        </div>
-
-                        {/* Social icons: 20px icons in #4B5F5C inside 40px round hit areas, 8px gap */}
-                        <div className="flex items-center gap-[8px]">
-                            {socialLinks.map((item) => {
-                                const Icon = item.icon;
-                                return (
-                                    <div key={item.name} className="relative group">
-                                        <a
-                                            href={item.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label={item.name}
-                                            className="w-[40px] h-[40px] rounded-full flex items-center justify-center text-[#4B5F5C] hover:text-[#0F766E] hover:bg-[#E6F4F2] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7CC7BD]"
-                                        >
-                                            <Icon size={20} />
-                                        </a>
-
-                                        {/* Tooltip */}
-                                        <span
-                                            role="tooltip"
-                                            className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded text-[11px] font-medium text-white bg-[#102A28] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 whitespace-nowrap shadow-sm z-20"
-                                        >
-                                            {item.name}
-                                        </span>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    {/* Right: Photo panel (max 520px wide, #E6F4F2 background, height responsive, photo aligned to bottom) */}
-                    <div className="w-full lg:max-w-[520px] flex justify-center lg:justify-end items-center">
-                        <div className="w-full max-w-[520px] h-[360px] sm:h-[480px] lg:h-[620px] bg-[#E6F4F2] rounded-[20px] overflow-hidden flex items-end justify-center select-none">
-                            <img
-                                src="/uday-blazer.png"
-                                alt="Uday Kiran Vempati"
-                                className="w-full h-full object-contain object-bottom pointer-events-none"
-                                loading="eager"
-                                decoding="async"
-                            />
-                        </div>
-                    </div>
+                        );
+                    })}
                 </div>
             </div>
 
-            {/* Subtle scroll cue under hero: small down-arrow in #8A9B98 that fades out after first scroll */}
-            <div
-                className={`hidden lg:flex absolute bottom-3 left-1/2 -translate-x-1/2 flex-col items-center gap-1 transition-opacity duration-300 pointer-events-none ${
-                    showScrollCue ? 'opacity-100' : 'opacity-0'
-                }`}
-                aria-hidden="true"
-            >
-                <ChevronDown size={18} className="text-[#8A9B98] animate-bounce" />
+            <div className="order-1 lg:order-2">
+                <div className="relative mx-auto max-w-[520px]">
+                    <div className="absolute -inset-3 rounded-[28px] border border-[#DDE7E5]" aria-hidden="true" />
+                    <div className="relative aspect-[0.92] overflow-hidden rounded-[24px] bg-[#E6F4F2]">
+                        <img
+                            src="/uday-blazer.png"
+                            alt="Uday Kiran Vempati"
+                            className="h-full w-full select-none object-contain object-bottom"
+                            loading="eager"
+                            decoding="async"
+                        />
+                    </div>
+                    <div className="absolute -bottom-5 left-4 rounded-2xl border border-[#DDE7E5] bg-white px-5 py-4 shadow-[0_16px_40px_rgba(16,42,40,0.10)] sm:left-8">
+                        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8A9B98]">Focus</p>
+                        <p className="mt-1 text-sm font-semibold text-[#102A28]">Engineering · design · product</p>
+                    </div>
+                </div>
             </div>
-        </section>
-    );
-};
+        </div>
+    </section>
+);
 
 export default Hero;

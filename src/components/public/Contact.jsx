@@ -60,12 +60,13 @@ const Contact = () => {
     };
 
     return (
-        <section id="contact" className="py-16 md:py-24 bg-[#F7FAFA] border-t border-[#DDE7E5]">
+        <section id="contact" className="py-24 md:py-32 bg-[#F7FAFA] border-t border-[#DDE7E5]">
             <div className="max-w-[1100px] mx-auto px-6">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-12">
                     {/* Left Column: Direct Info */}
                     <div className="md:col-span-5">
-                        <h2 className="text-2xl md:text-3xl font-semibold text-[#102A28] mb-3">
+                        <div className="section-eyebrow mb-4">Start a conversation</div>
+                        <h2 className="text-3xl md:text-4xl font-semibold text-[#102A28] mb-3">
                             Contact
                         </h2>
                         <p className="text-base text-[#4B5F5C] leading-relaxed mb-8">
@@ -93,7 +94,7 @@ const Contact = () => {
 
                     {/* Right Column: Simple Form */}
                     <div className="md:col-span-7">
-                        <div className="bg-[#FFFFFF] border border-[#DDE7E5] rounded-xl p-6 md:p-8 shadow-sm">
+                        <div className="surface-card p-6 md:p-8">
                             {status === 'success' ? (
                                 <div className="py-8 text-center">
                                     <div className="w-12 h-12 rounded-full bg-[#E6F4F2] text-[#0F766E] flex items-center justify-center mx-auto mb-4">

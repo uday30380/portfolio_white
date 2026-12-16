@@ -116,7 +116,7 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F7FAFA] text-[#102A28] flex items-center justify-center p-6 font-sans">
+        <main id="main-content" className="min-h-screen bg-[#EEF4F3] text-[#102A28] flex items-center justify-center p-6 font-sans">
             <div className="w-full max-w-md">
                 <div className="mb-6">
                     <button
@@ -129,7 +129,7 @@ const Login = () => {
                     </button>
                 </div>
 
-                <div className="bg-white rounded-[12px] p-8 md:p-10 border border-[#DDE7E5] shadow-sm">
+                <div className="bg-white rounded-2xl p-8 md:p-10 border border-[#DDE7E5] shadow-[0_24px_64px_rgba(16,42,40,0.08)]">
                     <div className="text-center mb-8">
                         <div className="inline-flex items-center justify-center w-12 h-12 bg-[#E6F4F2] text-[#0F766E] rounded-full mb-4">
                             <Shield size={24} />
@@ -198,7 +198,7 @@ const Login = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     );
 };
 

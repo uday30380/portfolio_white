@@ -118,7 +118,7 @@ const HonorsPage = () => {
             />
             <Navbar />
 
-            <main className="py-12 md:py-20 flex-1">
+            <main id="main-content" className="py-12 md:py-20 flex-1">
                 <div className="max-w-[1100px] mx-auto px-6">
                     {/* Back Link */}
                     <Link

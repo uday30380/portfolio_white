@@ -8,7 +8,7 @@ const MaintenancePage = () => {
     const time = data?.settings?.maintenanceTime || "shortly";
 
     return (
-        <div className="min-h-screen bg-[#F7FAFA] text-[#102A28] flex flex-col items-center justify-center p-6 font-sans">
+        <main id="main-content" className="min-h-screen bg-[#F7FAFA] text-[#102A28] flex flex-col items-center justify-center p-6 font-sans">
             <div className="w-full max-w-md bg-white border border-[#DDE7E5] rounded-[12px] p-8 shadow-sm text-center">
                 <div className="w-14 h-14 bg-[#E6F4F2] text-[#0F766E] rounded-full flex items-center justify-center mx-auto mb-6">
                     <Settings size={26} />
@@ -35,7 +35,7 @@ const MaintenancePage = () => {
                     Uday Kiran Vempati &bull; Full-stack developer and designer
                 </p>
             </div>
-        </div>
+        </main>
     );
 };
 

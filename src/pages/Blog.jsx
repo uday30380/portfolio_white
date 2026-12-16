@@ -67,8 +67,8 @@ const Blog = () => {
             />
             <Navbar />
 
-            <main className="py-12 md:py-20 flex-1">
-                <div className="max-w-[1100px] mx-auto px-6">
+            <main id="main-content" className="py-16 md:py-24 flex-1">
+                <div className="max-w-[1200px] mx-auto px-6">
                     {/* Back Link */}
                     <Link
                         to="/"
@@ -79,8 +79,9 @@ const Blog = () => {
                     </Link>
 
                     {/* Header */}
-                    <div className="mb-10">
-                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-[#102A28] tracking-tight mb-3">
+                    <div className="mb-12 max-w-[680px]">
+                        <div className="flex items-center gap-3 text-sm text-[#4B5F5C] mb-4"><span className="w-8 h-px bg-[#0F766E]" aria-hidden="true" /> Writing</div>
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl font-medium text-[#102A28] tracking-[-0.04em] mb-4">
                             Blog
                         </h1>
                         <p className="text-base text-[#4B5F5C] max-w-[620px]">
@@ -132,13 +133,13 @@ const Blog = () => {
                             </p>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
                             {filtered.map((post) => {
                                 const imageSrc = post.image?.trim() ? post.image : (post.images?.[0] || '/uday-portrait.png');
                                 return (
                                     <article
                                         key={post.id}
-                                        className="bg-[#FFFFFF] border border-[#DDE7E5] rounded-xl overflow-hidden shadow-sm hover:border-[#7CC7BD] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
+                                        className="bg-[#FFFFFF] border border-[#DDE7E5] rounded-[12px] overflow-hidden hover:border-[#7CC7BD] transition-colors duration-200 flex flex-col justify-between"
                                     >
                                         <div>
                                             <div className="aspect-[16/10] bg-[#EEF4F3] border-b border-[#DDE7E5] overflow-hidden">

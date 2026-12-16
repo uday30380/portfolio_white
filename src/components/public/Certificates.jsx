@@ -69,12 +69,13 @@ const Certificates = () => {
     const displayList = rawList.length >= 4 ? rawList.slice(0, 6) : fallbackHonors;
 
     return (
-        <section id="honors" className="py-16 md:py-24 bg-[#F7FAFA] border-t border-[#DDE7E5]">
-            <div className="max-w-[1100px] mx-auto px-6">
+        <section id="honors" className="py-20 md:py-28 bg-[#F7FAFA] border-t border-[#DDE7E5]">
+            <div className="max-w-[1200px] mx-auto px-6">
                 {/* Section Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                     <div>
-                        <h2 className="text-2xl md:text-3xl font-semibold text-[#102A28] mb-2">
+                        <div className="flex items-center gap-3 text-sm text-[#4B5F5C] mb-4"><span className="w-8 h-px bg-[#0F766E]" aria-hidden="true" /> Recognition</div>
+                        <h2 className="text-3xl md:text-4xl font-medium tracking-[-0.03em] text-[#102A28] mb-2">
                             Honors and certifications
                         </h2>
                         <p className="text-base text-[#4B5F5C]">
@@ -92,15 +93,16 @@ const Certificates = () => {
                 </div>
 
                 {/* 6 Compact Cards Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8">
                     {displayList.map((item) => (
                         <div
                             key={item.id}
-                            className="bg-[#FFFFFF] border border-[#DDE7E5] rounded-xl p-5 shadow-sm hover:border-[#7CC7BD] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
+                            className="bg-transparent border-t border-[#DDE7E5] py-6 flex flex-col justify-between"
                         >
                             <div>
-                                <div className="w-8 h-8 rounded-lg bg-[#E6F4F2] text-[#0F766E] flex items-center justify-center mb-3">
-                                    <Award size={16} />
+                                <div className="flex items-center justify-between mb-4">
+                                    <Award size={17} className="text-[#0F766E]" />
+                                    <span className="text-sm text-[#8A9B98]">{item.date}</span>
                                 </div>
                                 <h3 className="text-base font-semibold text-[#102A28] mb-1.5 line-clamp-2">
                                     {item.title}
@@ -110,9 +112,6 @@ const Certificates = () => {
                                 </p>
                             </div>
 
-                            <span className="text-xs font-medium text-[#8A9B98]">
-                                {item.date}
-                            </span>
                         </div>
                     ))}
                 </div>

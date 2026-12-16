@@ -69,8 +69,8 @@ const ProjectDetails = () => {
             />
             <Navbar />
 
-            <main className="py-12 md:py-20 flex-1">
-                <div className="max-w-[1100px] mx-auto px-6">
+            <main id="main-content" className="py-16 md:py-24 flex-1">
+                <div className="max-w-[1200px] mx-auto px-6">
                     {/* Back Link */}
                     <Link
                         to="/#work"
@@ -81,7 +81,7 @@ const ProjectDetails = () => {
                     </Link>
 
                     {/* Title */}
-                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold text-[#102A28] tracking-tight mb-4">
+                    <h1 className="text-4xl sm:text-5xl md:text-6xl font-medium text-[#102A28] tracking-[-0.04em] mb-5">
                         {project.title}
                     </h1>
 
@@ -91,7 +91,7 @@ const ProjectDetails = () => {
                     </p>
 
                     {/* Meta Row: Role, Timeline, Tech stack tags */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 p-6 rounded-xl bg-[#FFFFFF] border border-[#DDE7E5] mb-10 shadow-sm">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 p-6 md:p-8 rounded-[12px] bg-[#FFFFFF] border border-[#DDE7E5] mb-10">
                         <div>
                             <div className="text-xs font-medium text-[#8A9B98] uppercase tracking-wide mb-1">
                                 Role

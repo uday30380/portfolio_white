@@ -54,6 +54,7 @@ export default defineConfig({
     ],
   },
   build: {
+    emptyOutDir: false,
     chunkSizeWarningLimit: 1500,
     modulePreload: {
       resolveDependencies: (filename, deps) => {

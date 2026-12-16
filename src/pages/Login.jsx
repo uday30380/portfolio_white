@@ -125,7 +125,7 @@ const Login = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F7FAFA] text-[#102A28] p-6 font-sans">
+        <main id="main-content" className="min-h-screen flex items-center justify-center bg-[#EEF4F3] text-[#102A28] p-6 font-sans">
             <div className="max-w-md w-full">
                 <div className="mb-6">
                     <Link
@@ -249,7 +249,7 @@ const Login = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     );
 };
 

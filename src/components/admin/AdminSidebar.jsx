@@ -30,10 +30,10 @@ const AdminSidebar = ({ activeTab, setActiveTab, isOpen, onClose }) => {
     ];
 
     return (
-        <aside className={`w-64 bg-white border-r border-[#DDE7E5] flex flex-col h-screen fixed left-0 top-0 z-50 transition-transform duration-300 lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`w-72 bg-[#FFFFFF] border-r border-[#DDE7E5] flex flex-col h-screen fixed left-0 top-0 z-50 transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
             <div className="p-6 border-b border-[#DDE7E5] flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-[8px] bg-[#E6F4F2] text-[#0F766E] flex items-center justify-center font-semibold">
+                    <div className="w-10 h-10 rounded-xl bg-[#102A28] text-white flex items-center justify-center font-semibold">
                         <Settings size={18} />
                     </div>
                     <div>
@@ -50,7 +50,7 @@ const AdminSidebar = ({ activeTab, setActiveTab, isOpen, onClose }) => {
                 </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+            <nav className="flex-1 overflow-y-auto p-4 space-y-1" aria-label="Admin navigation">
                 {navItems.map((item) => {
                     const isActive = activeTab === item.id;
                     return (
@@ -60,10 +60,11 @@ const AdminSidebar = ({ activeTab, setActiveTab, isOpen, onClose }) => {
                                 setActiveTab(item.id);
                                 if (window.innerWidth < 1024) onClose();
                             }}
-                            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[8px] text-sm font-medium transition-colors ${
+                            aria-current={isActive ? 'page' : undefined}
+                            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 border ${
                                 isActive
-                                    ? 'bg-[#E6F4F2] text-[#0F766E]'
-                                    : 'text-[#4B5F5C] hover:bg-[#E6F4F2] hover:text-[#0F766E]'
+                                    ? 'bg-[#E6F4F2] border-[#DDE7E5] text-[#0F766E] shadow-sm'
+                                    : 'border-transparent text-[#4B5F5C] hover:bg-[#F7FAFA] hover:text-[#102A28]'
                             }`}
                         >
                             <item.icon size={17} className={isActive ? 'text-[#0F766E]' : 'text-[#8A9B98]'} />

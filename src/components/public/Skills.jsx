@@ -41,10 +41,11 @@ const skillGroups = [
 
 const Skills = () => {
     return (
-        <section id="skills" className="py-16 md:py-24 bg-[#EEF4F3] border-t border-[#DDE7E5]">
-            <div className="max-w-[1100px] mx-auto px-6">
-                <div className="mb-12">
-                    <h2 className="text-2xl md:text-3xl font-semibold text-[#102A28] mb-3">
+        <section id="skills" className="py-24 md:py-32 bg-[#EEF4F3] border-t border-[#DDE7E5]">
+            <div className="max-w-[1200px] mx-auto px-6">
+                <div className="mb-12 max-w-[680px]">
+                    <div className="section-eyebrow mb-4">What I work with</div>
+                    <h2 className="text-3xl md:text-4xl font-medium tracking-[-0.03em] text-[#102A28] mb-3">
                         Skills & capabilities
                     </h2>
                     <p className="text-base text-[#4B5F5C] max-w-[620px]">
@@ -52,13 +53,14 @@ const Skills = () => {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                    {skillGroups.map((group) => (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+                    {skillGroups.map((group, groupIndex) => (
                         <div
                             key={group.title}
-                            className="bg-[#FFFFFF] border border-[#DDE7E5] rounded-xl p-6 shadow-sm hover:border-[#7CC7BD] hover:-translate-y-0.5 transition-all duration-200"
+                            className="rounded-2xl border border-[#DDE7E5] bg-white p-6 shadow-[0_12px_32px_rgba(16,42,40,0.04)] sm:p-7"
                         >
-                            <h3 className="text-lg font-semibold text-[#102A28] mb-5 pb-3 border-b border-[#DDE7E5]">
+                            <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#E6F4F2] text-xs font-bold text-[#0F766E]">0{groupIndex + 1}</div>
+                            <h3 className="text-lg font-medium text-[#102A28] mb-5">
                                 {group.title}
                             </h3>
 
@@ -66,9 +68,9 @@ const Skills = () => {
                                 {group.skills.map((skill, index) => (
                                     <li
                                         key={index}
-                                        className="text-sm text-[#4B5F5C] flex items-center gap-2.5"
+                                        className="text-sm text-[#4B5F5C] flex items-center gap-3"
                                     >
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#0F766E]" aria-hidden="true" />
+                                        <span className="w-1 h-1 rounded-full bg-[#0F766E] shrink-0" aria-hidden="true" />
                                         <span>{skill}</span>
                                     </li>
                                 ))}

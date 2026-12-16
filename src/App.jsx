@@ -25,6 +25,8 @@ const ProjectDetails = lazyWithRetry(() => import('./pages/ProjectDetails'));
 const HonorsPage = lazyWithRetry(() => import('./pages/HonorsPage'));
 const CertificateDetailsPage = lazyWithRetry(() => import('./pages/CertificateDetailsPage'));
 const ResumePage = lazyWithRetry(() => import('./pages/ResumePage'));
+const World3DPage = lazyWithRetry(() => import('./pages/World3DPage'));
+const WorldTextPage = lazyWithRetry(() => import('./pages/WorldTextPage'));
 
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 const MaintenancePage = lazyWithRetry(() => import('./pages/MaintenancePage'));
@@ -57,12 +59,23 @@ function App() {
   const isMaintenanceOn = data?.settings?.maintenanceMode;
   const isAdmin = ADMIN_EMAILS.includes(user?.email);
   const isAdminRoute = location.pathname.startsWith('/admin') || location.pathname === '/login';
+  const isWorldRoute = location.pathname.startsWith('/3d-world') || location.pathname.startsWith('/3d-animation');
   const showMaintenance = isMaintenanceOn && !isAdmin && !isAdminRoute;
+
+  const worldSuspenseFallback = isWorldRoute ? (
+    <div className="flex h-screen w-screen flex-col items-center justify-center bg-[#19162D] text-[#F1DDB5]">
+      <div className="h-12 w-12 animate-spin rounded-full border-2 border-[#F1DDB5]/25 border-t-[#F4CF57]" />
+      <p className="mt-4 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#F1DDB5]/80">
+        Boarding Planet Express...
+      </p>
+    </div>
+  ) : null;
 
   return (
     <ResumeProvider>
       <div className="min-h-screen bg-[#F7FAFA] text-[#102A28] font-sans antialiased selection:bg-[#CDEBE6] selection:text-[#102A28]">
-        {!isAdminRoute && <Preloader />}
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        {!isAdminRoute && !isWorldRoute && <Preloader />}
         <ScrollToTop />
         <ScrollToAnchor />
         {showMaintenance ? (
@@ -73,10 +86,14 @@ function App() {
             </Suspense>
           </>
         ) : (
-          <Suspense fallback={null}>
+          <Suspense fallback={worldSuspenseFallback}>
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<Home />} />
               <Route path="/resume" element={<ResumePage />} />
+              <Route path="/3d-world" element={<World3DPage />} />
+              <Route path="/3d-world/text" element={<WorldTextPage />} />
+              <Route path="/3d-animation" element={<World3DPage />} />
+              <Route path="/3d-animation/text" element={<WorldTextPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
               <Route path="/blog" element={<Blog />} />

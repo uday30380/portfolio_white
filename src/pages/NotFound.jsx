@@ -7,7 +7,7 @@ const NotFound = () => {
     return (
         <div className="min-h-screen bg-[#F7FAFA] text-[#102A28] flex flex-col">
             <Navbar />
-            <main className="flex-1 max-w-[1100px] w-full mx-auto px-6 py-24 flex items-center justify-center">
+            <main id="main-content" className="flex-1 max-w-[1100px] w-full mx-auto px-6 py-24 flex items-center justify-center">
                 <div className="text-center max-w-md">
                     <p className="text-sm font-semibold text-[#0F766E] tracking-wide mb-2">404</p>
                     <h1 className="text-3xl sm:text-4xl font-semibold text-[#102A28] mb-3">Page not found</h1>

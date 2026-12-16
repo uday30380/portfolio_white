@@ -9,6 +9,7 @@ import Testimonials from '../components/public/Testimonials';
 import Contact from '../components/public/Contact';
 import Footer from '../components/public/Footer';
 import ScrollReveal from '../components/public/ScrollReveal';
+import TaglineReveal from '../components/public/TaglineReveal';
 import SEO from '../components/public/SEO';
 import { db } from '../firebase';
 import { doc, updateDoc, increment, getDoc, setDoc } from 'firebase/firestore';
@@ -42,11 +43,12 @@ const Home = () => {
     }, []);
 
     return (
-        <main className="min-h-screen bg-[#F7FAFA] text-[#102A28]">
+        <main id="main-content" className="min-h-screen bg-[#F7FAFA] text-[#102A28]">
             <SEO />
             <Navbar />
             <Hero />
             <ScrollReveal><Projects /></ScrollReveal>
+            <ScrollReveal><TaglineReveal /></ScrollReveal>
             <ScrollReveal><About /></ScrollReveal>
             <ScrollReveal><Skills /></ScrollReveal>
             <ScrollReveal><Certificates /></ScrollReveal>

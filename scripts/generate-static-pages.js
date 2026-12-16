@@ -33,6 +33,18 @@ const pages = [
         title: 'Resume | Uday Kiran Vempati',
         description: 'View and download the verified professional resume of Uday Kiran Vempati, Computer Science student (CGPA 9.52) and full-stack web developer.',
         canonical: 'https://udaykiranportfolio.web.app/resume'
+    },
+    {
+        route: '3d-world',
+        title: '3D Interactive Planet Express | Uday Kiran Vempati',
+        description: 'Explore Uday Kiran Vempati’s interactive 3D miniature globe world — ride the express train from station to station across Home, About, Projects, Skills, Honors & Contact.',
+        canonical: 'https://udaykiranportfolio.web.app/3d-world'
+    },
+    {
+        route: '3d-world/text',
+        title: 'Reader View · 3D Planet Express | Uday Kiran Vempati',
+        description: 'Accessible twilight reader view of Uday Kiran Vempati’s interactive 3D Planet Express portfolio.',
+        canonical: 'https://udaykiranportfolio.web.app/3d-world/text'
     }
 ];
 

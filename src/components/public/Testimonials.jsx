@@ -35,10 +35,11 @@ const Testimonials = () => {
         : defaultTestimonials;
 
     return (
-        <section id="testimonials" className="py-16 md:py-24 bg-[#EEF4F3] border-t border-[#DDE7E5]">
-            <div className="max-w-[1100px] mx-auto px-6">
+        <section id="testimonials" className="py-20 md:py-28 bg-[#EEF4F3] border-t border-[#DDE7E5]">
+            <div className="max-w-[1200px] mx-auto px-6">
                 <div className="mb-12">
-                    <h2 className="text-2xl md:text-3xl font-semibold text-[#102A28] mb-3">
+                    <div className="flex items-center gap-3 text-sm text-[#4B5F5C] mb-4"><span className="w-8 h-px bg-[#0F766E]" aria-hidden="true" /> In good company</div>
+                    <h2 className="text-3xl md:text-4xl font-medium tracking-[-0.03em] text-[#102A28] mb-3">
                         Testimonials
                     </h2>
                     <p className="text-base text-[#4B5F5C] max-w-[620px]">
@@ -47,13 +48,13 @@ const Testimonials = () => {
                 </div>
 
                 {/* Static Grid (No carousel) */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {list.map((item) => (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {list.map((item, index) => (
                         <div
                             key={item.id}
-                            className="bg-[#FFFFFF] border border-[#DDE7E5] rounded-xl p-6 shadow-sm hover:border-[#7CC7BD] hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between"
+                            className={`bg-[#FFFFFF] border border-[#DDE7E5] rounded-[12px] p-6 md:p-7 flex flex-col justify-between ${index === 0 ? 'md:col-span-2 md:min-h-[260px]' : 'md:min-h-[260px]'}`}
                         >
-                            <p className="text-base text-[#4B5F5C] leading-relaxed mb-6 italic">
+                            <p className={`${index === 0 ? 'text-xl md:text-2xl' : 'text-base'} text-[#4B5F5C] leading-relaxed mb-8`}>
                                 "{item.quote}"
                             </p>
 

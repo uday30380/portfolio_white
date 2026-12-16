@@ -70,7 +70,7 @@ const CertificateDetailsPage = () => {
         return (
             <div className="min-h-screen bg-[#F7FAFA] text-[#102A28] flex flex-col">
                 <Navbar />
-                <main className="flex-1 max-w-[1100px] w-full mx-auto px-6 py-24 flex items-center justify-center">
+                <main id="main-content" className="flex-1 max-w-[1100px] w-full mx-auto px-6 py-24 flex items-center justify-center">
                     <div className="text-center max-w-md">
                         <div className="w-16 h-16 bg-[#EEF4F3] border border-[#DDE7E5] rounded-full flex items-center justify-center mx-auto mb-6">
                             <Award size={32} className="text-[#8A9B98]" />
@@ -139,7 +139,7 @@ const CertificateDetailsPage = () => {
 
             <Navbar />
 
-            <main className="flex-1 py-12 md:py-16">
+            <main id="main-content" className="flex-1 py-12 md:py-16">
                 <div className="max-w-[1100px] mx-auto px-6">
                     {/* Back link */}
                     <div className="mb-8">

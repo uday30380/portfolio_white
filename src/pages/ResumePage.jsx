@@ -77,7 +77,7 @@ const ResumePage = () => {
             </div>
 
             {/* Resume Sheet Container */}
-            <main className="flex-1 py-8 md:py-14 px-4 sm:px-6">
+            <main id="main-content" className="flex-1 py-8 md:py-14 px-4 sm:px-6">
                 <div className="max-w-[820px] mx-auto">
                     {loading ? (
                         <div className="w-full bg-white border border-[#DDE7E5] rounded-[4px] p-8 md:p-12 animate-pulse space-y-6">

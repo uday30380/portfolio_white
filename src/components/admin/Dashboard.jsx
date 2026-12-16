@@ -67,7 +67,7 @@ const Dashboard = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-[#F7FAFA] text-[#102A28] font-sans lg:pl-64 transition-all duration-300 relative">
+        <div className="min-h-screen bg-[#F4F7F5] text-[#102A28] font-sans lg:pl-72 relative">
             {/* Mobile Overlay */}
             {isSidebarOpen && (
                 <div
@@ -83,8 +83,8 @@ const Dashboard = () => {
                 onClose={() => setIsSidebarOpen(false)}
             />
 
-            <main className="p-4 lg:p-8 max-w-7xl mx-auto min-h-screen">
-                <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 pb-6 border-b border-[#DDE7E5]">
+            <main id="main-content" className="p-5 md:p-8 xl:p-10 max-w-[1680px] mx-auto min-h-screen">
+                <header className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 pb-7 border-b border-[#DDE7E5]">
                     <div className="flex items-center gap-3 w-full md:w-auto">
                         <button
                             type="button"
@@ -95,8 +95,8 @@ const Dashboard = () => {
                         </button>
 
                         <div>
-                            <span className="text-xs text-[#8A9B98] font-medium block">Admin Control</span>
-                            <h1 className="text-2xl md:text-3xl font-semibold text-[#102A28] capitalize">
+                            <span className="text-xs text-[#8A9B98] font-bold uppercase tracking-[0.12em] block mb-1">Portfolio workspace</span>
+                            <h1 className="text-3xl md:text-4xl font-semibold text-[#102A28] capitalize tracking-[-0.04em]">
                                 {activeTab === 'dashboard' ? 'Overview' : activeTab.replace('-', ' ')}
                             </h1>
                         </div>
@@ -127,14 +127,14 @@ const Dashboard = () => {
                             {stats.map((stat, idx) => (
                                 <div
                                     key={idx}
-                                    className="bg-white p-5 rounded-[12px] border border-[#DDE7E5] shadow-sm flex items-center justify-between"
+                                    className="bg-white p-6 rounded-2xl border border-[#DDE7E5] shadow-[0_12px_32px_rgba(16,42,40,0.04)] flex items-center justify-between"
                                 >
                                     <div>
-                                        <p className="text-xs text-[#8A9B98] mb-1 font-medium">{stat.label}</p>
-                                        <h3 className="text-2xl font-semibold text-[#102A28]">{stat.value}</h3>
+                                        <p className="text-sm font-medium text-[#4B5F5C] mb-2">{stat.label}</p>
+                                        <h3 className="text-3xl font-semibold tracking-[-0.04em] text-[#102A28] tabular-nums">{stat.value}</h3>
                                     </div>
-                                    <div className="w-10 h-10 rounded-[8px] bg-[#E6F4F2] text-[#0F766E] flex items-center justify-center">
-                                        <stat.icon size={20} />
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F4F2] text-[#0F766E]">
+                                        <stat.icon size={19} aria-hidden="true" />
                                     </div>
                                 </div>
                             ))}
