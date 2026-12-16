@@ -227,7 +227,7 @@ const RealTrackSystem = ({ textures }) => {
         sleeperMatrices,
         plateMatrices,
     } = useMemo(() => {
-        const segs = 280;
+        const segs = 320;
         const frames = Array.from({ length: segs }, (_, i) => getTrackFrame(i / segs, TRACK_RADIUS));
         const inWaterBridge = (u) => u >= BRIDGE_RANGE.start && u <= BRIDGE_RANGE.end;
 
@@ -240,10 +240,10 @@ const RealTrackSystem = ({ textures }) => {
         const cGravelAlt = new THREE.Color('#867864');
         const cSlopeSide = new THREE.Color('#756A5C');
 
-        // 2. Rectangular Flanged Steel Rails (Crown & Vertical Web)
+        // 2. Rectangular Flanged Steel Rails (Crown & Vertical Web + Foot Base)
         const rhPos = [], rhNorm = [], rhCol = [], rhUv = [];
         const rwPos = [], rwNorm = [], rwCol = [], rwUv = [];
-        const cSteelTop = new THREE.Color('#D4D8DF');
+        const cSteelTop = new THREE.Color('#DDE2E9');
         const cSteelWeb = new THREE.Color('#4B4E5E');
 
         // 3. Timber Bridge Stringers & Safety Guardrails (Bridge only)
@@ -296,10 +296,11 @@ const RealTrackSystem = ({ textures }) => {
                 });
             }
 
-            // Dual Steel Rails: Top Running Head (+0.056 to +0.072) + Vertical Steel Web (+0.036 to +0.056)
+            // Dual Steel Rails: Top Running Head (+0.056 to +0.072) + Vertical Steel Web (+0.041 to +0.056) + Lower Rail Foot Flange (+0.036 to +0.041)
             [-0.14, 0.14].forEach((rx) => {
-                sweepPrism(rhPos, rhNorm, rhCol, rhUv, f0, f1, rx - 0.019, rx + 0.019, 0.056, 0.072, cSteelTop, cSteelWeb, u0 * 30, u1 * 30);
-                sweepPrism(rwPos, rwNorm, rwCol, rwUv, f0, f1, rx - 0.011, rx + 0.011, 0.036, 0.056, cSteelWeb, cSteelWeb, u0 * 30, u1 * 30);
+                sweepPrism(rhPos, rhNorm, rhCol, rhUv, f0, f1, rx - 0.019, rx + 0.019, 0.056, 0.072, cSteelTop, cSteelWeb, u0 * 36, u1 * 36);
+                sweepPrism(rwPos, rwNorm, rwCol, rwUv, f0, f1, rx - 0.011, rx + 0.011, 0.041, 0.056, cSteelWeb, cSteelWeb, u0 * 36, u1 * 36);
+                sweepPrism(rwPos, rwNorm, rwCol, rwUv, f0, f1, rx - 0.025, rx + 0.025, 0.036, 0.041, cSteelWeb, cSteelWeb, u0 * 36, u1 * 36);
             });
         }
 
@@ -313,8 +314,8 @@ const RealTrackSystem = ({ textures }) => {
             return g;
         };
 
-        // 350 Creosote Grained Sleepers + 700 Cast-Iron Tie Plates
-        const sleeperCount = 350;
+        // 360 Creosote Grained Sleepers + 720 Cast-Iron Tie Plates
+        const sleeperCount = 360;
         const sMatrices = [];
         const pMatrices = [];
         const dummy = new THREE.Object3D();
@@ -541,10 +542,10 @@ const ViaductBridgeAndBoats = ({ textures }) => {
     );
 };
 
-// Textured Masonry Mountain Tunnel with Flanking Alpine Cliffs
+// True Hollow Arched Mountain Cave Tunnel with Open Camera Corridor & Glowing Lanterns
 const MountainTunnel = ({ textures }) => {
     const ribs = useMemo(() => {
-        const count = 14;
+        const count = 16;
         const arr = [];
         for (let i = 0; i <= count; i++) {
             const u = THREE.MathUtils.lerp(TUNNEL_RANGE.start, TUNNEL_RANGE.end, i / count);
@@ -558,60 +559,94 @@ const MountainTunnel = ({ textures }) => {
         return arr;
     }, []);
 
+    const midFrame = useMemo(
+        () => getTrackFrame((TUNNEL_RANGE.start + TUNNEL_RANGE.end) * 0.5, TRACK_RADIUS),
+        []
+    );
+
     return (
         <group>
+            {/* Central Warm Cave Interior Point Light so rails & granite glow as train/camera enters */}
+            <group position={midFrame.position} quaternion={midFrame.quaternion}>
+                <pointLight position={[0, 0.65, 0]} intensity={2.4} distance={4.5} color="#FFB347" />
+            </group>
+
             {ribs.map(({ u, idx, isPortal, frame }) => (
                 <group key={u} position={frame.position} quaternion={frame.quaternion}>
-                    {/* Sculpted Granite Cliff Walls */}
-                    <mesh position={[-0.84, 0.48, 0]} scale={[1.15, 1.35 + (idx % 3) * 0.22, 1.1]}>
-                        <coneGeometry args={[0.64, 1.45, 7]} />
+                    {/* Outer Alpine Rocky Ridge Flanks (Clear of interior cave bore!) */}
+                    <mesh position={[-1.08, 0.56, 0]} scale={[1.1, 1.4 + (idx % 3) * 0.24, 1.15]}>
+                        <coneGeometry args={[0.62, 1.55, 7]} />
                         <meshStandardMaterial map={textures.stoneMap} color="#52524E" roughness={0.92} />
                     </mesh>
-                    <mesh position={[0.84, 0.48, 0]} scale={[1.15, 1.3 + ((idx + 1) % 3) * 0.22, 1.1]}>
-                        <coneGeometry args={[0.64, 1.45, 7]} />
+                    <mesh position={[1.08, 0.56, 0]} scale={[1.1, 1.35 + ((idx + 1) % 3) * 0.24, 1.15]}>
+                        <coneGeometry args={[0.62, 1.55, 7]} />
                         <meshStandardMaterial map={textures.stoneMap} color="#52524E" roughness={0.92} />
                     </mesh>
 
-                    {/* High Alpine Frost Caps */}
-                    {idx > 2 && idx < 12 && idx % 2 === 0 && (
+                    {/* High Alpine Frost Caps on Peaks */}
+                    {idx > 2 && idx < 14 && idx % 2 === 0 && (
                         <>
-                            <mesh position={[-0.84, 1.18 + (idx % 3) * 0.22, 0]}>
-                                <coneGeometry args={[0.28, 0.48, 7]} />
-                                <meshStandardMaterial color="#D8E0E6" roughness={0.8} />
+                            <mesh position={[-1.08, 1.28 + (idx % 3) * 0.24, 0]}>
+                                <coneGeometry args={[0.26, 0.48, 7]} />
+                                <meshStandardMaterial color="#E2E8F0" roughness={0.78} />
                             </mesh>
-                            <mesh position={[0.84, 1.14 + ((idx + 1) % 3) * 0.22, 0]}>
-                                <coneGeometry args={[0.28, 0.48, 7]} />
-                                <meshStandardMaterial color="#D8E0E6" roughness={0.8} />
+                            <mesh position={[1.08, 1.24 + ((idx + 1) % 3) * 0.24, 0]}>
+                                <coneGeometry args={[0.26, 0.48, 7]} />
+                                <meshStandardMaterial color="#E2E8F0" roughness={0.78} />
                             </mesh>
                         </>
                     )}
 
-                    {/* Stone Masonry Tunnel Lining & Portals */}
-                    <mesh position={[-0.36, 0.22, 0]}>
-                        <boxGeometry args={[0.16, 0.48, 0.34]} />
-                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#64645F' : '#292926'} roughness={0.9} />
+                    {/* Wide Hollow Cave Walls (Inner clearance |x| >= 0.44) */}
+                    <mesh position={[-0.56, 0.42, 0]} receiveShadow>
+                        <boxGeometry args={[0.22, 0.86, 0.34]} />
+                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#6B6A64' : '#2E2D2B'} roughness={0.9} />
                     </mesh>
-                    <mesh position={[0.36, 0.22, 0]}>
-                        <boxGeometry args={[0.16, 0.48, 0.34]} />
-                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#64645F' : '#292926'} roughness={0.9} />
-                    </mesh>
-                    <mesh position={[0, 0.54, 0]}>
-                        <boxGeometry args={[0.92, 0.24, 0.36]} />
-                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#787872' : '#3F3F3B'} roughness={0.88} />
+                    <mesh position={[0.56, 0.42, 0]} receiveShadow>
+                        <boxGeometry args={[0.22, 0.86, 0.34]} />
+                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#6B6A64' : '#2E2D2B'} roughness={0.9} />
                     </mesh>
 
+                    {/* Angled Masonry Vault Haunches opening above y = 0.88 */}
+                    <mesh position={[-0.38, 0.90, 0]} rotation={[0, 0, -0.58]}>
+                        <boxGeometry args={[0.24, 0.36, 0.34]} />
+                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#78756E' : '#3C3A36'} roughness={0.88} />
+                    </mesh>
+                    <mesh position={[0.38, 0.90, 0]} rotation={[0, 0, 0.58]}>
+                        <boxGeometry args={[0.24, 0.36, 0.34]} />
+                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#78756E' : '#3C3A36'} roughness={0.88} />
+                    </mesh>
+
+                    {/* High Hollow Arch Crown Keystones above y = 1.04 (keeps center open to camera!) */}
+                    <mesh position={[0, 1.06, 0]}>
+                        <boxGeometry args={[0.72, 0.22, 0.36]} />
+                        <meshStandardMaterial map={textures.stoneMap} color={isPortal ? '#85827A' : '#45433E'} roughness={0.88} />
+                    </mesh>
+
+                    {/* Upper Granite Ridge Saddle Sitting Strictly Above Cave Ceiling (y >= 1.24) */}
                     {!isPortal && (
-                        <mesh position={[0, 0.94, 0]} scale={[1.25, 0.85 + (idx % 2) * 0.28, 1.05]}>
-                            <dodecahedronGeometry args={[0.50, 1]} />
-                            <meshStandardMaterial map={textures.stoneMap} color={idx > 4 && idx < 10 ? '#CBD5E1' : '#575752'} roughness={0.9} />
+                        <mesh position={[0, 1.38, 0]} scale={[1.3, 0.52 + (idx % 2) * 0.14, 1.05]}>
+                            <dodecahedronGeometry args={[0.42, 1]} />
+                            <meshStandardMaterial
+                                map={textures.stoneMap}
+                                color={idx > 4 && idx < 12 ? '#E2E8F0' : '#5C5B55'}
+                                roughness={0.88}
+                            />
                         </mesh>
                     )}
 
+                    {/* Warm Glowing Amber Mine Sconces along Upper Inner Walls */}
                     {idx % 3 === 0 && (
-                        <mesh position={[0, 0.40, 0]}>
-                            <sphereGeometry args={[0.04, 8, 8]} />
-                            <meshStandardMaterial color="#FDE68A" emissive="#F59E0B" emissiveIntensity={1.8} />
-                        </mesh>
+                        <>
+                            <mesh position={[-0.41, 0.56, 0]}>
+                                <sphereGeometry args={[0.042, 8, 8]} />
+                                <meshStandardMaterial color="#FFFAF0" emissive="#FFB347" emissiveIntensity={2.2} />
+                            </mesh>
+                            <mesh position={[0.41, 0.56, 0]}>
+                                <sphereGeometry args={[0.042, 8, 8]} />
+                                <meshStandardMaterial color="#FFFAF0" emissive="#FFB347" emissiveIntensity={2.2} />
+                            </mesh>
+                        </>
                     )}
                 </group>
             ))}
@@ -631,8 +666,6 @@ const RealNatureProps = ({ textures }) => {
         oakSubLeafMats,
         autumnCanopyMats,
         rockMats,
-        lampPostMats,
-        lampBulbMats,
     } = useMemo(() => {
         const rng = createRng(202612);
         const pTrunks = [];
@@ -644,8 +677,6 @@ const RealNatureProps = ({ textures }) => {
         const oSub = [];
         const aCanopies = [];
         const rocks = [];
-        const posts = [];
-        const bulbs = [];
 
         const dummy = new THREE.Object3D();
         const upVec = new THREE.Vector3(0, 1, 0);
@@ -727,26 +758,6 @@ const RealNatureProps = ({ textures }) => {
             }
         }
 
-        // Trackside Heritage Iron Lamp Posts
-        for (let i = 0; i < 24; i++) {
-            const u = i / 24 + 0.015;
-            if ((u >= BRIDGE_RANGE.start && u <= BRIDGE_RANGE.end) || (u >= TUNNEL_RANGE.start && u <= TUNNEL_RANGE.end)) {
-                continue;
-            }
-            const { position, up, right, quaternion } = getTrackFrame(u, TRACK_RADIUS);
-            const side = i % 2 === 0 ? 0.36 : -0.36;
-
-            dummy.position.copy(position).addScaledVector(right, side).addScaledVector(up, 0.09);
-            dummy.quaternion.copy(quaternion);
-            dummy.scale.setScalar(1);
-            dummy.updateMatrix();
-            posts.push(dummy.matrix.clone());
-
-            dummy.position.copy(position).addScaledVector(right, side).addScaledVector(up, 0.24);
-            dummy.updateMatrix();
-            bulbs.push(dummy.matrix.clone());
-        }
-
         // Natural Scattered Granite Boulders
         for (let i = 0; i < 36; i++) {
             const theta = 2 * Math.PI * rng();
@@ -757,7 +768,7 @@ const RealNatureProps = ({ textures }) => {
                 Math.sin(phi) * Math.sin(theta)
             ).normalize();
             const surf = evaluatePlanetVertex(dir);
-            if (!surf.isWater && surf.arcDist > 0.8) {
+            if (!surf.isWater && surf.arcDist > 0.85) {
                 const s = 0.5 + rng() * 0.65;
                 rocks.push(placeMat(dir, surf.radius + 0.01, [s * 1.2, s * 0.75, s], rng() * 6));
             }
@@ -773,8 +784,6 @@ const RealNatureProps = ({ textures }) => {
             oakSubLeafMats: oSub,
             autumnCanopyMats: aCanopies,
             rockMats: rocks,
-            lampPostMats: posts,
-            lampBulbMats: bulbs,
         };
     }, []);
 
@@ -787,8 +796,6 @@ const RealNatureProps = ({ textures }) => {
     const oSubRef = useRef();
     const aCanopyRef = useRef();
     const rocksRef = useRef();
-    const postsRef = useRef();
-    const bulbsRef = useRef();
 
     useEffect(() => {
         const fill = (ref, list) => {
@@ -805,8 +812,6 @@ const RealNatureProps = ({ textures }) => {
         fill(oSubRef, oakSubLeafMats);
         fill(aCanopyRef, autumnCanopyMats);
         fill(rocksRef, rockMats);
-        fill(postsRef, lampPostMats);
-        fill(bulbsRef, lampBulbMats);
     });
 
     const {
@@ -890,20 +895,6 @@ const RealNatureProps = ({ textures }) => {
                     <dodecahedronGeometry args={[0.14, 1]} />
                     <meshStandardMaterial map={textures.stoneMap} color="#6E6E68" roughness={0.94} />
                 </instancedMesh>
-            )}
-
-            {/* Trackside Heritage Lamp Posts */}
-            {lampPostMats.length > 0 && (
-                <>
-                    <instancedMesh ref={postsRef} args={[null, null, lampPostMats.length]}>
-                        <cylinderGeometry args={[0.015, 0.020, 0.28, 6]} />
-                        <meshStandardMaterial color="#1E293B" metalness={0.5} />
-                    </instancedMesh>
-                    <instancedMesh ref={bulbsRef} args={[null, null, lampBulbMats.length]}>
-                        <sphereGeometry args={[0.032, 8, 8]} />
-                        <meshStandardMaterial color="#FDE68A" emissive="#F59E0B" emissiveIntensity={1.6} />
-                    </instancedMesh>
-                </>
             )}
         </group>
     );
@@ -1002,18 +993,14 @@ const StationMonument = ({ station, textures, isActive, isVisited, onSelectStati
                     <meshStandardMaterial color="#FDE68A" emissive="#F59E0B" emissiveIntensity={1.6} />
                 </mesh>
 
-                {/* Brushed Brass Heritage Station Nameplate Billboard */}
-                <group position={[0.05, 1.04, 0]}>
-                    <mesh>
-                        <boxGeometry args={[0.06, 0.52, 1.48]} />
-                        <meshStandardMaterial color="#1C1917" metalness={0.5} />
-                    </mesh>
-                    <mesh position={[-0.035, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
-                        <planeGeometry args={[1.44, 0.48]} />
+                {/* Subtle Eave Nameplate tucked neatly against the Station Roof Edge */}
+                <group position={[-0.22, 0.67, 0]}>
+                    <mesh position={[-0.02, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
+                        <planeGeometry args={[0.88, 0.24]} />
                         <meshBasicMaterial map={signTexture} />
                     </mesh>
-                    <mesh position={[0.035, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-                        <planeGeometry args={[1.44, 0.48]} />
+                    <mesh position={[0.02, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+                        <planeGeometry args={[0.88, 0.24]} />
                         <meshBasicMaterial map={signTexture} />
                     </mesh>
                 </group>

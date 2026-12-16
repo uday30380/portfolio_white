@@ -149,9 +149,9 @@ const HeroTrain = ({ simRef, textures }) => {
         alignCoupler(coupler2Ref.current, tenderFrame, 0.17, coach1Frame, -0.26);
         alignCoupler(coupler3Ref.current, coach1Frame, 0.26, coach2Frame, -0.26);
 
-        // Locomotive warm tungsten headlight intensity
+        // Locomotive warm tungsten headlight intensity (brighter during boost)
         if (hornGlowRef.current) {
-            hornGlowRef.current.intensity = sim.hornTimer > 0 ? 4.8 : sim.turboActive ? 3.8 : 2.6;
+            hornGlowRef.current.intensity = sim.turboActive ? 4.2 : 2.8;
         }
 
         // Update soft textured volumetric steam puffs rising radially out of chimney
@@ -290,18 +290,53 @@ const HeroTrain = ({ simRef, textures }) => {
                     <meshStandardMaterial color="#E3B04B" metalness={0.9} roughness={0.2} />
                 </mesh>
 
-                {/* Crimson Engineer Cab */}
-                <mesh position={[0, 0.285, 0.20]} castShadow>
-                    <boxGeometry args={[0.31, 0.26, 0.22]} />
+                {/* Brass Side Boiler Handrails */}
+                {[-0.132, 0.132].map((hx, idx) => (
+                    <mesh key={idx} position={[hx, 0.275, -0.07]} rotation={[Math.PI / 2, 0, 0]}>
+                        <cylinderGeometry args={[0.008, 0.008, 0.34, 8]} />
+                        <meshStandardMaterial color="#E3B04B" metalness={0.9} roughness={0.2} />
+                    </mesh>
+                ))}
+
+                {/* Hollow Open-Interior Crimson Engineer Cab (supports true Inside Engine view!) */}
+                {/* Lower Cab Firebox Bulkhead & Brass Control Console */}
+                <mesh position={[0, 0.23, 0.145]} castShadow>
+                    <boxGeometry args={[0.30, 0.16, 0.11]} />
                     <meshStandardMaterial color="#D2563E" metalness={0.25} roughness={0.42} />
                 </mesh>
-                {/* Warm Illuminated Cab Glass */}
-                <mesh position={[0, 0.315, 0.20]}>
-                    <boxGeometry args={[0.322, 0.095, 0.12]} />
-                    <meshStandardMaterial color="#FDE68A" emissive="#F59E0B" emissiveIntensity={1.6} />
+                {/* Warm Coals Firebox Glow inside Lower Cab */}
+                <mesh position={[0, 0.23, 0.205]}>
+                    <boxGeometry args={[0.10, 0.07, 0.015]} />
+                    <meshStandardMaterial color="#FED7AA" emissive="#F97316" emissiveIntensity={1.9} />
                 </mesh>
-                <mesh position={[0, 0.435, 0.20]}>
-                    <boxGeometry args={[0.36, 0.04, 0.27]} />
+                {/* Brass Regulator & Throttle Levers */}
+                <mesh position={[0.06, 0.325, 0.135]} rotation={[0.25, 0, 0]}>
+                    <cylinderGeometry args={[0.006, 0.006, 0.06, 8]} />
+                    <meshStandardMaterial color="#E3B04B" metalness={0.9} roughness={0.2} />
+                </mesh>
+                {/* Left & Right Cab Side Walls */}
+                {[-0.142, 0.142].map((wx, idx) => (
+                    <group key={idx} position={[wx, 0, 0]}>
+                        <mesh position={[0, 0.285, 0.20]} castShadow>
+                            <boxGeometry args={[0.026, 0.26, 0.22]} />
+                            <meshStandardMaterial color="#D2563E" metalness={0.25} roughness={0.42} />
+                        </mesh>
+                        <mesh position={[0, 0.32, 0.20]}>
+                            <boxGeometry args={[0.032, 0.085, 0.11]} />
+                            <meshStandardMaterial color="#FDE68A" emissive="#F59E0B" emissiveIntensity={1.1} />
+                        </mesh>
+                    </group>
+                ))}
+                {/* Front Spectacle Brass Porthole Mullions (frame outside view without blocking!) */}
+                {[-0.11, 0.11].map((mx, idx) => (
+                    <mesh key={idx} position={[mx, 0.365, 0.105]}>
+                        <boxGeometry args={[0.04, 0.11, 0.025]} />
+                        <meshStandardMaterial color="#D2563E" roughness={0.45} />
+                    </mesh>
+                ))}
+                {/* Extended Curved Charcoal Cab Roof */}
+                <mesh position={[0, 0.435, 0.20]} castShadow>
+                    <boxGeometry args={[0.36, 0.035, 0.27]} />
                     <meshStandardMaterial color="#1C1917" roughness={0.55} />
                 </mesh>
 

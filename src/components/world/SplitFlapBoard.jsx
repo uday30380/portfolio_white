@@ -8,7 +8,7 @@ const FlapCell = ({ char, index }) => {
     return (
         <span
             key={`${char}-${index}`}
-            className="relative inline-flex h-[24px] w-[15px] sm:h-[29px] sm:w-[19px] items-center justify-center rounded-[4px] bg-[#252147] font-mono text-[11px] sm:text-[13px] font-semibold text-[#F1DDB5] shadow-[inset_0_1px_0_rgba(255,250,240,0.16)] overflow-hidden"
+            className="relative inline-flex h-[22px] w-[13px] sm:h-[29px] sm:w-[19px] items-center justify-center rounded-[4px] bg-[#252147] font-mono text-[10px] sm:text-[13px] font-semibold text-[#F1DDB5] shadow-[inset_0_1px_0_rgba(255,250,240,0.16)] overflow-hidden"
         >
             <span className="relative z-10 leading-none">{char}</span>
             {/* Mechanical center split hairline */}
@@ -41,7 +41,7 @@ const SplitFlapBoard = ({ stationIndex, isMoving, gameMode, onPrev, onNext, onTo
 
     return (
         <div
-            className="pointer-events-auto fixed left-1/2 top-3 sm:top-4 z-40 flex -translate-x-1/2 items-center gap-1.5 sm:gap-2.5 rounded-[28px] border border-[#FFFAF0]/15 bg-[#1C1A3D]/65 p-1.5 backdrop-blur-xl shadow-[0_16px_40px_rgba(25,22,45,0.55),inset_0_1px_0_rgba(255,250,240,0.22)]"
+            className="pointer-events-auto fixed left-1/2 top-[58px] sm:top-4 z-40 flex -translate-x-1/2 items-center gap-1.5 sm:gap-2.5 rounded-[28px] border border-[#FFFAF0]/15 bg-[#1C1A3D]/65 p-1 sm:p-1.5 backdrop-blur-xl shadow-[0_16px_40px_rgba(25,22,45,0.55),inset_0_1px_0_rgba(255,250,240,0.22)]"
         >
             {/* Previous Station Chevron */}
             <button

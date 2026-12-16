@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo, Suspense } from 'react';
 import { Link } from 'react-router-dom';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import {
@@ -9,20 +9,18 @@ import {
     Globe,
     Train,
     Eye,
-    Volume2,
-    VolumeX,
     Sparkles,
     Trophy,
     Coins,
     Gauge,
     Flame,
     RotateCcw,
-    ChevronUp,
-    ChevronDown,
-    Bell,
     MapPin,
     FileText,
     BookOpen,
+    Sliders,
+    ArrowUp,
+    OctagonAlert,
 } from 'lucide-react';
 import SEO from '../components/public/SEO';
 import SpaceBackdrop from '../components/world/SpaceBackdrop';
@@ -32,9 +30,16 @@ import TrackCollectibles from '../components/world/TrackCollectibles';
 import StationOverlayCard from '../components/world/StationOverlayCard';
 import SplitFlapBoard from '../components/world/SplitFlapBoard';
 import HeroWelcomeCard from '../components/world/HeroWelcomeCard';
+import WorldSettingsModal from '../components/world/WorldSettingsModal';
+import {
+    SETTINGS_STORAGE_KEY,
+    DEFAULT_CAMERA_SETTINGS,
+    CAMERA_PRESETS,
+} from '../utils/worldCameraConfig';
 import {
     GLOBE_RADIUS,
     TRACK_RADIUS,
+    TUNNEL_RANGE,
     STATIONS,
     TRACK_GEMS,
     getTrackFrame,
@@ -42,11 +47,22 @@ import {
     shortestDeltaU,
 } from '../utils/worldGeometry';
 import { buildWorldTextures } from '../utils/realisticTextures';
-import { worldAudio } from '../utils/worldAudio';
 
 const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
-// Internal 60 FPS Simulation & 4-Mode Camera Rig inside Three.js Canvas
+function loadSavedCameraSettings() {
+    if (typeof window === 'undefined') return DEFAULT_CAMERA_SETTINGS;
+    try {
+        const raw = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return DEFAULT_CAMERA_SETTINGS;
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_CAMERA_SETTINGS, ...parsed };
+    } catch {
+        return DEFAULT_CAMERA_SETTINGS;
+    }
+}
+
+// Internal 60 FPS Smooth Train Simulation & Cave-Aware 4-Mode Camera Rig
 const WorldSimulation = ({
     simRef,
     controlsRef,
@@ -61,7 +77,6 @@ const WorldSimulation = ({
     onHudUpdate,
     onProximityChange,
 }) => {
-    const { camera, size } = useThree();
     const cameraUpRef = useRef(new THREE.Vector3(0, 1, 0));
     const lookAtRef = useRef(new THREE.Vector3());
     const initializedCam = useRef(false);
@@ -71,24 +86,23 @@ const WorldSimulation = ({
     const tmpHoriz = useRef(new THREE.Vector3());
     const tmpLookTarget = useRef(new THREE.Vector3());
     const tmpRight = useRef(new THREE.Vector3());
+    const tmpCabLookDir = useRef(new THREE.Vector3());
 
-    useFrame((_, delta) => {
+    useFrame((state, delta) => {
+        const { camera, size } = state;
         const dt = Math.min(delta, 0.05);
         const sim = simRef.current;
-
-        if (sim.hornTimer > 0) {
-            sim.hornTimer = Math.max(0, sim.hornTimer - dt);
-        }
+        const smoothK = THREE.MathUtils.clamp(sim.smoothness || 1.0, 0.5, 1.6);
 
         if (showHeroWelcome) {
-            // Scenic continuous gentle cruise while viewing the Hero Glass Welcome Card
-            sim.speed = THREE.MathUtils.lerp(sim.speed, 0.016, Math.min(1, dt * 3));
+            // Silky gentle orbital showcase while greeting card is displayed
+            sim.speed = THREE.MathUtils.lerp(sim.speed, 0.014, 1 - Math.exp(-3.2 * dt));
             sim.u = normalizeU(sim.u + sim.speed * dt);
         } else if (!gameMode) {
-            // AUTO-TOUR MODE
+            // AUTO-TOUR MODE (Silky smooth departure and station approach)
             if (sim.autoMoving && sim.targetU !== null) {
                 const diff = shortestDeltaU(sim.u, sim.targetU);
-                if (Math.abs(diff) < 0.0014) {
+                if (Math.abs(diff) < 0.0012) {
                     sim.u = normalizeU(sim.targetU);
                     sim.speed = 0;
                     sim.autoMoving = false;
@@ -100,20 +114,20 @@ const WorldSimulation = ({
                         onArriveAutoStation(arrived);
                     }
                 } else {
-                    const maxCruise = 0.056;
+                    const maxCruise = 0.055;
                     const desiredSpeed =
-                        Math.sign(diff) * Math.min(maxCruise, Math.max(0.012, Math.abs(diff) * 2.5));
-                    sim.speed = THREE.MathUtils.lerp(sim.speed, desiredSpeed, Math.min(1, dt * 5));
+                        Math.sign(diff) * Math.min(maxCruise, Math.max(0.009, Math.abs(diff) * 2.35));
+                    sim.speed = THREE.MathUtils.lerp(sim.speed, desiredSpeed, 1 - Math.exp(-4.5 * dt));
                     sim.u = normalizeU(sim.u + sim.speed * dt);
                 }
             } else {
-                sim.speed = THREE.MathUtils.lerp(sim.speed, 0, Math.min(1, dt * 6));
+                sim.speed = THREE.MathUtils.lerp(sim.speed, 0, 1 - Math.exp(-5.0 * dt));
             }
         } else {
-            // GAME MODE (Manual Arcade Throttle + Collectibles + Docking)
+            // GAME MODE (Fluid Throttle / Brake Physics + Coins + Docking)
             if (sim.autoMoving && sim.targetU !== null) {
                 const diff = shortestDeltaU(sim.u, sim.targetU);
-                if (Math.abs(diff) < 0.0014) {
+                if (Math.abs(diff) < 0.0012) {
                     sim.u = normalizeU(sim.targetU);
                     sim.speed = 0;
                     sim.autoMoving = false;
@@ -126,8 +140,8 @@ const WorldSimulation = ({
                     }
                 } else {
                     const desiredSpeed =
-                        Math.sign(diff) * Math.min(0.048, Math.max(0.014, Math.abs(diff) * 3.0));
-                    sim.speed = THREE.MathUtils.lerp(sim.speed, desiredSpeed, Math.min(1, dt * 6));
+                        Math.sign(diff) * Math.min(0.048, Math.max(0.011, Math.abs(diff) * 2.8));
+                    sim.speed = THREE.MathUtils.lerp(sim.speed, desiredSpeed, 1 - Math.exp(-5.2 * dt));
                     sim.u = normalizeU(sim.u + sim.speed * dt);
                 }
             } else {
@@ -135,35 +149,37 @@ const WorldSimulation = ({
                 const boost = Boolean(ctrl.boost);
                 sim.turboActive = boost && ctrl.throttle;
 
-                let accel = 0;
                 if (ctrl.throttle) {
-                    accel = boost ? 0.115 : 0.072;
+                    const targetTop = boost ? 0.094 : 0.064;
+                    sim.speed = THREE.MathUtils.lerp(
+                        sim.speed,
+                        targetTop,
+                        1 - Math.exp(-(boost ? 3.8 : 2.8) * dt)
+                    );
                 } else if (ctrl.brake) {
-                    accel = sim.speed > 0.004 ? -0.14 : -0.062;
-                }
-
-                if (accel !== 0) {
-                    sim.speed += accel * dt;
+                    if (sim.speed > 0.002) {
+                        sim.speed = THREE.MathUtils.lerp(sim.speed, 0, 1 - Math.exp(-6.2 * dt));
+                    } else {
+                        sim.speed = THREE.MathUtils.lerp(sim.speed, -0.042, 1 - Math.exp(-2.8 * dt));
+                    }
                 } else {
-                    sim.speed *= Math.exp(-1.25 * dt);
-                    if (Math.abs(sim.speed) < 0.0005) sim.speed = 0;
+                    sim.speed *= Math.exp(-1.15 * dt);
+                    if (Math.abs(sim.speed) < 0.0004) sim.speed = 0;
                 }
 
-                const maxFwd = boost ? 0.095 : 0.066;
-                sim.speed = THREE.MathUtils.clamp(sim.speed, -0.048, maxFwd);
                 sim.u = normalizeU(sim.u + sim.speed * dt);
 
-                // Check collectible medallions
+                // Collect gold track medallions
                 for (let i = 0; i < TRACK_GEMS.length; i++) {
                     const gem = TRACK_GEMS[i];
                     if (!collectedGemsRef.current.has(gem.id)) {
-                        if (Math.abs(shortestDeltaU(sim.u, gem.u)) < 0.015) {
+                        if (Math.abs(shortestDeltaU(sim.u, gem.u)) < 0.016) {
                             onCollectGem(gem);
                         }
                     }
                 }
 
-                // Station zone proximity & clean stop docking
+                // Station proximity detection & clean stop docking
                 let nearestIdx = 0;
                 let nearestDist = 999;
                 for (let i = 0; i < STATIONS.length; i++) {
@@ -185,7 +201,7 @@ const WorldSimulation = ({
                 if (
                     inZone &&
                     dockedLockRef.current !== nearestIdx &&
-                    Math.abs(sim.speed) < 0.0065 &&
+                    Math.abs(sim.speed) < 0.0055 &&
                     !ctrl.throttle &&
                     !ctrl.brake
                 ) {
@@ -197,110 +213,160 @@ const WorldSimulation = ({
             }
         }
 
-        // Chug sound only when Hero overlay is closed
-        if (!showHeroWelcome) {
-            worldAudio.updateChug(Math.min(1, Math.abs(sim.speed) / 0.068), dt);
-        }
-
+        // Throttled HUD updates
         sim.lastHudTick += dt;
-        if (sim.lastHudTick > 0.085) {
+        if (sim.lastHudTick > 0.09) {
             sim.lastHudTick = 0;
             onHudUpdate(sim.u, Math.round(Math.abs(sim.speed) * 2400), sim.autoMoving);
         }
 
-        // CAMERA MODES: 'hero' (framing), 'follow', 'cab', 'orbit'
+        // Cave / Tunnel immersion blend (smooth 0..1 when train & trailing camera travel inside cavern)
+        const leadIn = 0.016;
+        const trailOut = 0.034;
+        const inCaveSpan = sim.u >= TUNNEL_RANGE.start - leadIn && sim.u <= TUNNEL_RANGE.end + trailOut;
+        let caveTarget = 0;
+        if (inCaveSpan) {
+            const enterProg = (sim.u - (TUNNEL_RANGE.start - leadIn)) / 0.016;
+            const exitProg = (TUNNEL_RANGE.end + trailOut - sim.u) / 0.018;
+            caveTarget = THREE.MathUtils.clamp(Math.min(enterProg, exitProg), 0, 1);
+        }
+        sim.tunnelBlend = THREE.MathUtils.lerp(sim.tunnelBlend || 0, caveTarget, 1 - Math.exp(-5.0 * dt));
+        const caveT = sim.tunnelBlend;
+
         const frame = getTrackFrame(sim.u, TRACK_RADIUS);
         const isDesktop = size.width >= 768;
 
+        // Smooth Dynamic Camera Framing, Inside-Engine Cab View, and Cave Entry
         if (showHeroWelcome) {
-            // Frame sunlit planet cleanly on the right beside the frosted Hero Card (desktop) or high above (mobile)
-            cameraUpRef.current.lerp(WORLD_UP, Math.min(1, dt * 4)).normalize();
+            cameraUpRef.current.lerp(WORLD_UP, 1 - Math.exp(-4.0 * dt)).normalize();
             camera.up.copy(cameraUpRef.current);
 
             const desired = isDesktop
                 ? tmpDesiredCam.current.set(16.5, 5.0, 14.5)
                 : tmpDesiredCam.current.set(16.0, 4.5, 19.5);
-            camera.position.lerp(desired, Math.min(1, dt * 3.5));
+            camera.position.lerp(desired, 1 - Math.exp(-3.6 * dt));
 
-            // Shift camera aim left so planet shifts visibly toward the right side of screen!
             const lookTarget = isDesktop
                 ? tmpLookTarget.current.set(-4.2, -0.4, 0)
                 : tmpLookTarget.current.set(0, -3.6, 0);
-            lookAtRef.current.lerp(lookTarget, Math.min(1, dt * 3.8));
+            lookAtRef.current.lerp(lookTarget, 1 - Math.exp(-4.0 * dt));
             camera.lookAt(lookAtRef.current);
+
+            if (Math.abs(camera.fov - 44) > 0.05 || Math.abs(camera.near - 0.1) > 0.005) {
+                camera.fov = THREE.MathUtils.lerp(camera.fov, 44, 1 - Math.exp(-4.0 * dt));
+                camera.near = THREE.MathUtils.lerp(camera.near, 0.1, 1 - Math.exp(-4.0 * dt));
+                camera.updateProjectionMatrix();
+            }
         } else if (cameraMode === 'cab') {
-            // FIRST-PERSON LOCOMOTIVE CAB VIEW riding right above boiler looking down the curved rails ahead!
-            cameraUpRef.current.lerp(frame.up, Math.min(1, dt * 7)).normalize();
+            // INSIDE ENGINE CAB VIEW (Seated inside open locomotive footplate looking over boiler & stack!)
+            cameraUpRef.current.lerp(frame.up, 1 - Math.exp(-7.5 * smoothK * dt)).normalize();
             camera.up.copy(cameraUpRef.current);
 
             const cabPos = tmpDesiredCam.current
                 .copy(frame.position)
-                .addScaledVector(frame.up, 0.56)
-                .addScaledVector(frame.fwd, -0.02);
+                .addScaledVector(frame.up, 0.39)
+                .addScaledVector(frame.fwd, -0.175);
 
-            camera.position.lerp(cabPos, Math.min(1, dt * 10));
+            camera.position.lerp(cabPos, 1 - Math.exp(-12.0 * smoothK * dt));
+
+            // Allow gentle look-around yaw/pitch from driver seat
+            const glanceYaw = THREE.MathUtils.clamp(sim.camYawOffset - DEFAULT_CAMERA_SETTINGS.camYawOffset, -0.95, 0.95);
+            const glancePitch = THREE.MathUtils.clamp(sim.camPitchOffset - DEFAULT_CAMERA_SETTINGS.camPitchOffset, -0.25, 0.45);
+
+            tmpCabLookDir.current
+                .copy(frame.fwd)
+                .addScaledVector(frame.right, Math.sin(glanceYaw) * 0.85)
+                .addScaledVector(frame.up, glancePitch * 0.65 - 0.04)
+                .normalize();
 
             const cabLook = tmpLookTarget.current
-                .copy(frame.position)
-                .addScaledVector(frame.up, 0.24)
-                .addScaledVector(frame.fwd, 3.8);
+                .copy(cabPos)
+                .addScaledVector(tmpCabLookDir.current, 3.8);
 
-            lookAtRef.current.lerp(cabLook, Math.min(1, dt * 10));
+            lookAtRef.current.lerp(cabLook, 1 - Math.exp(-12.0 * smoothK * dt));
             camera.lookAt(lookAtRef.current);
+
+            const targetFov = THREE.MathUtils.clamp(sim.camFov || 68, 44, 82);
+            if (Math.abs(camera.fov - targetFov) > 0.05 || Math.abs(camera.near - 0.035) > 0.004) {
+                camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, 1 - Math.exp(-6.0 * dt));
+                camera.near = THREE.MathUtils.lerp(camera.near, 0.035, 1 - Math.exp(-8.0 * dt));
+                camera.updateProjectionMatrix();
+            }
         } else if (cameraMode === 'follow') {
             if (!initializedCam.current) {
                 cameraUpRef.current.copy(frame.up);
                 lookAtRef.current.copy(frame.position);
                 initializedCam.current = true;
             } else {
-                cameraUpRef.current.lerp(frame.up, Math.min(1, dt * 4.5)).normalize();
+                cameraUpRef.current.lerp(frame.up, 1 - Math.exp(-5.0 * smoothK * dt)).normalize();
             }
             camera.up.copy(cameraUpRef.current);
 
-            const yaw = sim.camYawOffset;
-            const pitch = sim.camPitchOffset;
-            // Pull back slightly further if right-hand dock is open on desktop
-            const dist = sim.camDistance + (cardOpen && isDesktop ? 1.4 : 0);
+            // Blend seamlessly INTO the hollow cave bore behind the train when passing through TUNNEL_RANGE!
+            const baseDist = (sim.camDistance || 3.1) + (cardOpen && isDesktop ? 1.15 : 0);
+            const baseYaw = sim.camYawOffset ?? 0.42;
+            const basePitch = sim.camPitchOffset ?? 0.28;
+            const baseFov = sim.camFov || 56;
+
+            const effDist = THREE.MathUtils.lerp(baseDist, 1.15, caveT);
+            const effYaw = THREE.MathUtils.lerp(baseYaw, 0.05, caveT);
+            const effPitch = THREE.MathUtils.lerp(basePitch, 0.16, caveT);
+            const effFov = THREE.MathUtils.lerp(baseFov, Math.max(baseFov, 70), caveT);
 
             const horiz = tmpHoriz.current
                 .copy(frame.fwd)
-                .multiplyScalar(-Math.cos(yaw))
-                .addScaledVector(frame.right, Math.sin(yaw))
+                .multiplyScalar(-Math.cos(effYaw))
+                .addScaledVector(frame.right, Math.sin(effYaw))
                 .normalize();
 
             const camOffsetDir = horiz
-                .multiplyScalar(Math.cos(pitch))
-                .addScaledVector(frame.up, Math.sin(pitch))
+                .multiplyScalar(Math.cos(effPitch))
+                .addScaledVector(frame.up, Math.sin(effPitch))
                 .normalize();
 
+            const camAnchorLift = THREE.MathUtils.lerp(0.32, 0.34, caveT);
             const desired = tmpDesiredCam.current
                 .copy(frame.position)
-                .addScaledVector(frame.up, 0.38)
-                .addScaledVector(camOffsetDir, dist);
+                .addScaledVector(frame.up, camAnchorLift)
+                .addScaledVector(camOffsetDir, effDist);
 
-            if (desired.length() < GLOBE_RADIUS + 1.25) {
-                desired.normalize().multiplyScalar(GLOBE_RADIUS + 1.25);
+            // Allow low cave interior passage (minRadius lowers inside cavern instead of bumping into mountain roof)
+            const minSafeRadius = THREE.MathUtils.lerp(GLOBE_RADIUS + 0.46, TRACK_RADIUS + 0.34, caveT);
+            if (desired.length() < minSafeRadius) {
+                desired.normalize().multiplyScalar(minSafeRadius);
             }
 
-            camera.position.lerp(desired, Math.min(1, dt * 5.2));
+            camera.position.lerp(desired, 1 - Math.exp(-5.8 * smoothK * dt));
 
-            // Slightly offset aim when desktop card is open on right so train/planet stay framed cleanly to left!
             const lookTarget = tmpLookTarget.current
                 .copy(frame.position)
-                .addScaledVector(frame.up, 0.35)
-                .addScaledVector(frame.fwd, 0.65);
+                .addScaledVector(frame.up, THREE.MathUtils.lerp(0.30, 0.28, caveT))
+                .addScaledVector(frame.fwd, THREE.MathUtils.lerp(0.55, 1.15, caveT));
 
-            if (cardOpen && isDesktop) {
+            if (cardOpen && isDesktop && caveT < 0.2) {
                 tmpRight.current.crossVectors(frame.fwd, frame.up).normalize();
-                lookTarget.addScaledVector(tmpRight.current, 1.35);
+                lookTarget.addScaledVector(tmpRight.current, 1.25 * (1 - caveT));
             }
 
-            lookAtRef.current.lerp(lookTarget, Math.min(1, dt * 6.8));
+            lookAtRef.current.lerp(lookTarget, 1 - Math.exp(-7.2 * smoothK * dt));
             camera.lookAt(lookAtRef.current);
+
+            const targetNear = THREE.MathUtils.lerp(0.1, 0.035, caveT);
+            if (Math.abs(camera.fov - effFov) > 0.05 || Math.abs(camera.near - targetNear) > 0.004) {
+                camera.fov = THREE.MathUtils.lerp(camera.fov, effFov, 1 - Math.exp(-5.5 * dt));
+                camera.near = THREE.MathUtils.lerp(camera.near, targetNear, 1 - Math.exp(-6.0 * dt));
+                camera.updateProjectionMatrix();
+            }
         } else {
-            // 'orbit' Free Globe Mode restores world UP
-            cameraUpRef.current.lerp(WORLD_UP, Math.min(1, dt * 4)).normalize();
+            // 'orbit' Free Planet Exploration
+            cameraUpRef.current.lerp(WORLD_UP, 1 - Math.exp(-4.5 * dt)).normalize();
             camera.up.copy(cameraUpRef.current);
+            const orbitFov = sim.camFov || 46;
+            if (Math.abs(camera.fov - orbitFov) > 0.05 || Math.abs(camera.near - 0.1) > 0.005) {
+                camera.fov = THREE.MathUtils.lerp(camera.fov, orbitFov, 1 - Math.exp(-5.0 * dt));
+                camera.near = THREE.MathUtils.lerp(camera.near, 0.1, 1 - Math.exp(-5.0 * dt));
+                camera.updateProjectionMatrix();
+            }
         }
     });
 
@@ -322,7 +388,7 @@ class WebGLErrorBoundary extends React.Component {
                     <Globe size={48} className="mb-4 text-[#F4CF57]" />
                     <h2 className="text-xl font-semibold">3D WebGL Renderer Unavailable</h2>
                     <p className="mt-2 max-w-md text-sm text-[#F1DDB5]/75">
-                        Your browser or hardware acceleration currently disabled WebGL. Try enabling hardware acceleration or return to the main portfolio.
+                        Your browser or hardware settings disabled WebGL. Try enabling hardware acceleration or return to the main portfolio.
                     </p>
                     <Link
                         to="/"
@@ -340,8 +406,9 @@ class WebGLErrorBoundary extends React.Component {
 const World3DPage = () => {
     const [showHeroWelcome, setShowHeroWelcome] = useState(true);
     const [gameMode, setGameMode] = useState(false);
-    const [cameraMode, setCameraMode] = useState('follow'); // 'follow' | 'cab' | 'orbit'
-    const [muted, setMuted] = useState(false);
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const [cameraSettings, setCameraSettings] = useState(loadSavedCameraSettings);
+    const [pedalState, setPedalState] = useState({ throttle: false, brake: false, boost: false });
 
     const textures = useMemo(() => buildWorldTextures(), []);
     useEffect(() => {
@@ -354,7 +421,6 @@ const World3DPage = () => {
     const [cardOpen, setCardOpen] = useState(false);
     const [visitedStations, setVisitedStations] = useState(() => new Set([0]));
     const [collectedGems, setCollectedGems] = useState(() => new Set());
-    const [score, setScore] = useState(0);
 
     const [hudSpeed, setHudSpeed] = useState(0);
     const [isMoving, setIsMoving] = useState(false);
@@ -370,13 +436,24 @@ const World3DPage = () => {
         targetU: null,
         pendingStationIdx: null,
         autoMoving: false,
-        hornTimer: 0,
         turboActive: false,
-        camYawOffset: 0.48,
-        camPitchOffset: 0.38,
-        camDistance: typeof window !== 'undefined' && window.innerWidth < 768 ? 8.6 : 6.4,
+        tunnelBlend: 0,
+        camYawOffset: cameraSettings.camYawOffset,
+        camPitchOffset: cameraSettings.camPitchOffset,
+        camDistance: cameraSettings.camDistance,
+        camFov: cameraSettings.camFov,
+        smoothness: cameraSettings.smoothness,
         lastHudTick: 0,
     });
+
+    // Sync live camera settings into simulation loop immediately
+    useEffect(() => {
+        simRef.current.camDistance = cameraSettings.camDistance;
+        simRef.current.camFov = cameraSettings.camFov;
+        simRef.current.camPitchOffset = cameraSettings.camPitchOffset;
+        simRef.current.camYawOffset = cameraSettings.camYawOffset;
+        simRef.current.smoothness = cameraSettings.smoothness;
+    }, [cameraSettings]);
 
     const controlsRef = useRef({
         throttle: false,
@@ -395,18 +472,48 @@ const World3DPage = () => {
         visitedStationsRef.current = visitedStations;
     }, [visitedStations]);
 
-    const dragRef = useRef({ dragging: false, lastX: 0, lastY: 0 });
+    const dragRef = useRef({ dragging: false, lastX: 0, lastY: 0, moved: false });
 
-    const showFloatingNotice = useCallback((msg, duration = 2600) => {
+    const showFloatingNotice = useCallback((msg, duration = 2400) => {
         setToastMsg(msg);
         setTimeout(() => {
             setToastMsg((prev) => (prev === msg ? null : prev));
         }, duration);
     }, []);
 
+    const handleSaveCameraSettings = useCallback(() => {
+        try {
+            window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(cameraSettings));
+            setSettingsOpen(false);
+            showFloatingNotice('Camera settings saved!', 2200);
+        } catch {
+            showFloatingNotice('Settings applied for this session.', 2000);
+        }
+    }, [cameraSettings, showFloatingNotice]);
+
+    const handleResetCameraSettings = useCallback(() => {
+        setCameraSettings(DEFAULT_CAMERA_SETTINGS);
+        try {
+            window.localStorage.removeItem(SETTINGS_STORAGE_KEY);
+        } catch {
+            // ignore storage errors
+        }
+        showFloatingNotice('Reset to default camera.', 1800);
+    }, [showFloatingNotice]);
+
+    const setControlFlag = useCallback((key, active) => {
+        if (active) {
+            simRef.current.autoMoving = false;
+            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                setCardOpen(false);
+            }
+        }
+        controlsRef.current[key] = active;
+        setPedalState((prev) => (prev[key] === active ? prev : { ...prev, [key]: active }));
+    }, []);
+
     const driveToStation = useCallback(
         (idx) => {
-            worldAudio.unlock();
             setShowHeroWelcome(false);
             const target = STATIONS[idx];
             if (!target) return;
@@ -415,18 +522,15 @@ const World3DPage = () => {
                 setActiveStationIdx(idx);
                 setVisitedStations((prev) => new Set(prev).add(idx));
                 setCardOpen(true);
-                worldAudio.playStationBell();
                 return;
             }
 
-            worldAudio.playHorn();
-            simRef.current.hornTimer = 0.7;
             simRef.current.targetU = target.u;
             simRef.current.pendingStationIdx = idx;
             simRef.current.autoMoving = true;
             setActiveStationIdx(idx);
             setCardOpen(false);
-            showFloatingNotice(`Express bound for ${target.name} (${target.section})...`, 2000);
+            showFloatingNotice(`Express bound for ${target.name} (${target.section})...`, 1800);
         },
         [showFloatingNotice]
     );
@@ -434,12 +538,11 @@ const World3DPage = () => {
     const handleArriveAutoStation = useCallback(
         (idx) => {
             const st = STATIONS[idx];
-            worldAudio.playStationBell();
             setActiveStationIdx(idx);
             setVisitedStations((prev) => new Set(prev).add(idx));
             setCardOpen(true);
             setBurstEvent({ u: st.u, color: '#F4CF57', time: performance.now() });
-            showFloatingNotice(`Now arriving: ${st.name} — ${st.section}`, 2200);
+            showFloatingNotice(`Arrived: ${st.name} — ${st.section}`, 2000);
         },
         [showFloatingNotice]
     );
@@ -455,12 +558,9 @@ const World3DPage = () => {
                 const nextVisited = new Set(visitedStationsRef.current);
                 nextVisited.add(idx);
                 setVisitedStations(nextVisited);
-                setScore((s) => s + 250);
-                worldAudio.playVictory();
-                showFloatingNotice(`Station Unlocked: ${st.section}! +250 pts`, 2800);
+                showFloatingNotice(`Unlocked ${st.section} Station!`, 2400);
             } else {
-                worldAudio.playStationBell();
-                showFloatingNotice(`Docked at ${st.name}`, 2000);
+                showFloatingNotice(`Docked at ${st.name}`, 1800);
             }
         },
         [showFloatingNotice]
@@ -473,39 +573,32 @@ const World3DPage = () => {
             next.add(gem.id);
             collectedGemsRef.current = next;
             setCollectedGems(next);
-            setScore((s) => s + 100);
-            worldAudio.playCoin();
             setBurstEvent({ u: gem.u, color: '#F4CF57', time: performance.now() });
 
             if (next.size === TRACK_GEMS.length) {
-                worldAudio.playVictory();
-                setScore((s) => s + 500);
-                showFloatingNotice('All 18 Gold Medallions Collected! +500 Bonus!', 3600);
+                showFloatingNotice('All 18 Coins Collected!', 3200);
             }
         },
         [showFloatingNotice]
     );
 
     const handleExploreFromHero = useCallback(() => {
-        worldAudio.unlock();
         setShowHeroWelcome(false);
         setGameMode(false);
-        setCameraMode('follow');
-        // Drive cleanly to Home or next station (About) to show immediate train motion!
         driveToStation(1);
     }, [driveToStation]);
 
     const handleStartGameFromHero = useCallback(() => {
-        worldAudio.unlock();
         setShowHeroWelcome(false);
         setGameMode(true);
-        setCameraMode('follow');
+        if (cameraSettings.cameraMode === 'orbit') {
+            setCameraSettings((prev) => ({ ...prev, preset: 'near', cameraMode: 'follow', camDistance: 2.6, camFov: 56 }));
+        }
         setCardOpen(false);
         simRef.current.autoMoving = false;
         simRef.current.speed = 0;
-        worldAudio.playHorn();
-        showFloatingNotice('Game Mode Active! Use W/S or Pedals to drive, collect coins & stop at stations!', 3600);
-    }, [showFloatingNotice]);
+        showFloatingNotice('Drive with Accelerator & Brake · Collect all Coins!', 2800);
+    }, [cameraSettings.cameraMode, showFloatingNotice]);
 
     const handleStationButton = useCallback(
         (idx) => {
@@ -526,9 +619,8 @@ const World3DPage = () => {
 
     const handlePostcardSent = useCallback(() => {
         const flightId = Date.now() + Math.random();
-        worldAudio.playVictory();
         setMailFlights((prev) => [...prev, { id: flightId }]);
-        showFloatingNotice('Air-Mail Postcard launched from Signal Overlook!', 3200);
+        showFloatingNotice('Air-Mail Postcard launched from Signal Overlook!', 3000);
         setTimeout(() => {
             setMailFlights((prev) => prev.filter((f) => f.id !== flightId));
         }, 4200);
@@ -536,35 +628,39 @@ const World3DPage = () => {
 
     const triggerDockAssist = useCallback(() => {
         if (!inZone) return;
-        worldAudio.unlock();
         const st = STATIONS[nearestIdx];
         simRef.current.targetU = st.u;
         simRef.current.pendingStationIdx = nearestIdx;
         simRef.current.autoMoving = true;
     }, [inZone, nearestIdx]);
 
-    const triggerHorn = useCallback(() => {
-        worldAudio.unlock();
-        worldAudio.playHorn();
-        simRef.current.hornTimer = 0.75;
-    }, []);
+    const cycleCameraPreset = useCallback(() => {
+        const currentKey =
+            cameraSettings.cameraMode === 'follow'
+                ? cameraSettings.preset === 'wide'
+                    ? 'wide'
+                    : 'near'
+                : cameraSettings.cameraMode === 'cab'
+                    ? 'cab'
+                    : 'orbit';
 
-    const cycleCameraMode = useCallback(() => {
-        const order = ['follow', 'cab', 'orbit'];
-        setCameraMode((cur) => {
-            const next = order[(order.indexOf(cur) + 1) % order.length];
-            const labels = {
-                follow: 'Train Follow Cam',
-                cab: 'Driver Cab View (First Person)',
-                orbit: 'Free Globe Orbit Cam',
-            };
-            showFloatingNotice(labels[next], 1800);
-            return next;
-        });
-    }, [showFloatingNotice]);
+        const order = ['near', 'wide', 'cab', 'orbit'];
+        const nextId = order[(order.indexOf(currentKey) + 1) % order.length];
+        const preset = CAMERA_PRESETS.find((p) => p.id === nextId) || CAMERA_PRESETS[0];
+
+        setCameraSettings((prev) => ({
+            ...prev,
+            preset: preset.id,
+            cameraMode: preset.cameraMode,
+            camDistance: preset.camDistance,
+            camFov: preset.camFov,
+            camPitchOffset: preset.camPitchOffset,
+            camYawOffset: preset.camYawOffset,
+        }));
+        showFloatingNotice(`Camera: ${preset.label}`, 1600);
+    }, [cameraSettings.cameraMode, cameraSettings.preset, showFloatingNotice]);
 
     const handleResetJourney = useCallback(() => {
-        worldAudio.unlock();
         simRef.current.u = STATIONS[0].u;
         simRef.current.speed = 0;
         simRef.current.autoMoving = false;
@@ -573,11 +669,12 @@ const World3DPage = () => {
         setCardOpen(false);
         setShowHeroWelcome(true);
         setGameMode(false);
-        setCameraMode('follow');
         setVisitedStations(new Set([0]));
         setCollectedGems(new Set());
-        setScore(0);
-    }, []);
+        setControlFlag('throttle', false);
+        setControlFlag('brake', false);
+        setControlFlag('boost', false);
+    }, [setControlFlag]);
 
     useEffect(() => {
         const onKeyDown = (e) => {
@@ -586,40 +683,35 @@ const World3DPage = () => {
             if (e.code === 'KeyW' || e.code === 'ArrowUp') {
                 if (gameMode) {
                     e.preventDefault();
-                    worldAudio.unlock();
-                    simRef.current.autoMoving = false;
-                    controlsRef.current.throttle = true;
+                    setControlFlag('throttle', true);
                 }
             } else if (e.code === 'KeyS' || e.code === 'ArrowDown') {
                 if (gameMode) {
                     e.preventDefault();
-                    worldAudio.unlock();
-                    simRef.current.autoMoving = false;
-                    controlsRef.current.brake = true;
+                    setControlFlag('brake', true);
                 }
-            } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-                controlsRef.current.boost = true;
-            } else if (e.code === 'Space') {
-                e.preventDefault();
-                triggerHorn();
-                if (gameMode) controlsRef.current.boost = true;
+            } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') {
+                if (gameMode) {
+                    e.preventDefault();
+                    setControlFlag('boost', true);
+                }
             } else if (e.code === 'KeyE' || e.code === 'Enter') {
                 if (gameMode && inZone) {
                     e.preventDefault();
                     triggerDockAssist();
                 }
+            } else if (e.code === 'KeyC') {
+                cycleCameraPreset();
             }
         };
 
         const onKeyUp = (e) => {
             if (e.code === 'KeyW' || e.code === 'ArrowUp') {
-                controlsRef.current.throttle = false;
+                setControlFlag('throttle', false);
             } else if (e.code === 'KeyS' || e.code === 'ArrowDown') {
-                controlsRef.current.brake = false;
-            } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-                controlsRef.current.boost = false;
-            } else if (e.code === 'Space') {
-                controlsRef.current.boost = false;
+                setControlFlag('brake', false);
+            } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') {
+                setControlFlag('boost', false);
             }
         };
 
@@ -629,63 +721,84 @@ const World3DPage = () => {
             window.removeEventListener('keydown', onKeyDown);
             window.removeEventListener('keyup', onKeyUp);
         };
-    }, [gameMode, inZone, triggerDockAssist, triggerHorn]);
+    }, [gameMode, inZone, triggerDockAssist, cycleCameraPreset, setControlFlag]);
 
     const toggleGameMode = () => {
-        worldAudio.unlock();
         setShowHeroWelcome(false);
         const nextMode = !gameMode;
         setGameMode(nextMode);
         simRef.current.autoMoving = false;
         simRef.current.speed = 0;
-        controlsRef.current = { throttle: false, brake: false, boost: false };
+        setControlFlag('throttle', false);
+        setControlFlag('brake', false);
+        setControlFlag('boost', false);
 
         if (nextMode) {
             setCardOpen(false);
-            if (cameraMode === 'orbit') setCameraMode('follow');
-            showFloatingNotice('Game Mode Active! Use W/S or Pedals to drive, collect Coins & unlock Lanterns!', 3600);
+            if (cameraSettings.cameraMode === 'orbit') {
+                setCameraSettings((prev) => ({ ...prev, preset: 'near', cameraMode: 'follow', camDistance: 2.6 }));
+            }
+            showFloatingNotice('Game Mode Active! Use Accelerator & Brake to drive & collect coins.', 2800);
         } else {
-            showFloatingNotice('Auto-Tour Mode — Use the Split-Flap Board or Station Dock!', 2400);
+            showFloatingNotice('Auto-Tour Mode — Tap any station on the Split-Flap Board!', 2200);
         }
     };
 
-    const toggleMute = () => {
-        const nextMuted = !muted;
-        setMuted(nextMuted);
-        worldAudio.setMuted(nextMuted);
-    };
-
     const handlePointerDown = (e) => {
-        if (cameraMode !== 'follow' || showHeroWelcome) return;
-        dragRef.current = { dragging: true, lastX: e.clientX, lastY: e.clientY };
+        if ((cameraSettings.cameraMode !== 'follow' && cameraSettings.cameraMode !== 'cab') || showHeroWelcome) {
+            return;
+        }
+        dragRef.current = { dragging: true, lastX: e.clientX, lastY: e.clientY, moved: false };
     };
 
     const handlePointerMove = (e) => {
-        if (!dragRef.current.dragging || cameraMode !== 'follow' || showHeroWelcome) return;
+        if (!dragRef.current.dragging || showHeroWelcome) return;
         const dx = e.clientX - dragRef.current.lastX;
         const dy = e.clientY - dragRef.current.lastY;
+        if (Math.abs(dx) + Math.abs(dy) > 1.5) dragRef.current.moved = true;
         dragRef.current.lastX = e.clientX;
         dragRef.current.lastY = e.clientY;
 
-        simRef.current.camYawOffset -= dx * 0.008;
+        simRef.current.camYawOffset = THREE.MathUtils.clamp(
+            simRef.current.camYawOffset - dx * 0.008,
+            -Math.PI,
+            Math.PI
+        );
         simRef.current.camPitchOffset = THREE.MathUtils.clamp(
             simRef.current.camPitchOffset + dy * 0.006,
-            0.14,
-            1.28
+            -0.12,
+            1.18
         );
     };
 
     const handlePointerUp = () => {
+        if (dragRef.current.dragging && dragRef.current.moved) {
+            const yaw = Number(simRef.current.camYawOffset.toFixed(2));
+            const pitch = Number(simRef.current.camPitchOffset.toFixed(2));
+            setCameraSettings((prev) => ({
+                ...prev,
+                preset: 'custom',
+                camYawOffset: yaw,
+                camPitchOffset: pitch,
+            }));
+        }
         dragRef.current.dragging = false;
+        dragRef.current.moved = false;
     };
 
     const handleWheel = (e) => {
-        if (cameraMode !== 'follow' || showHeroWelcome) return;
-        simRef.current.camDistance = THREE.MathUtils.clamp(
+        if (cameraSettings.cameraMode !== 'follow' || showHeroWelcome) return;
+        const nextDist = THREE.MathUtils.clamp(
             simRef.current.camDistance + e.deltaY * 0.004,
-            3.8,
-            13.5
+            1.2,
+            10.5
         );
+        simRef.current.camDistance = nextDist;
+        setCameraSettings((prev) => ({
+            ...prev,
+            preset: 'custom',
+            camDistance: Number(nextDist.toFixed(2)),
+        }));
     };
 
     const handleProximityChange = useCallback((idx, zone) => {
@@ -698,12 +811,8 @@ const World3DPage = () => {
         setIsMoving(movingFlag || speedVal > 2);
     }, []);
 
-    const allStationsComplete = visitedStations.size === STATIONS.length;
-    const allGemsComplete = collectedGems.size === TRACK_GEMS.length;
-    const isMasterConductor = allStationsComplete && allGemsComplete;
-
     return (
-        <div className="relative h-screen w-screen overflow-hidden bg-[#19162D] text-[#F1DDB5] select-none">
+        <div className="relative h-[100dvh] w-screen overflow-hidden bg-[#19162D] text-[#F1DDB5] select-none">
             <SEO
                 pageTitle="3D Planet Express | Uday Kiran Vempati"
                 pageDescription="Explore Uday Kiran Vempati's interactive 3D miniature globe world — ride the express train from station to station across Home, About, Projects, Skills, Honors & Contact."
@@ -716,6 +825,7 @@ const World3DPage = () => {
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
                 onPointerLeave={handlePointerUp}
                 onWheel={handleWheel}
             >
@@ -732,7 +842,7 @@ const World3DPage = () => {
                         }}
                     >
                         <Suspense fallback={null}>
-                            {/* Non-blocking HDR Reflections for metal & turquoise water */}
+                            {/* Non-blocking HDR Reflections for steel rails, brass dome & turquoise ocean */}
                             <Suspense fallback={null}>
                                 <Environment files="/assets/potsdamer_platz_1k.hdr" environmentIntensity={0.32} />
                             </Suspense>
@@ -757,7 +867,7 @@ const World3DPage = () => {
                             {/* Cosmic Twilight Sky Dome, Sunset Halo, Stars & Cratered Moon */}
                             <SpaceBackdrop textures={textures} />
 
-                            {/* Sunlit Miniature Earth, Turquoise Ocean, Clouds, Tracks, Trees & Stations */}
+                            {/* Miniature Planet, Turquoise Ocean, Hollow Cave Tunnel, Realistic Tracks & Stations */}
                             <GlobeTerrain
                                 textures={textures}
                                 activeStationIndex={activeStationIdx}
@@ -766,23 +876,23 @@ const World3DPage = () => {
                                 mailFlights={mailFlights}
                             />
 
-                            {/* Crimson Heritage Steam Express & Textured Volumetric Steam */}
+                            {/* Crimson Heritage Steam Express & Open Cab Interior */}
                             <HeroTrain simRef={simRef} textures={textures} />
 
-                            {/* Game Mode Brushed Gold Medallion Collectibles & Bursts */}
+                            {/* Game Mode Gold Medallion Coins */}
                             <TrackCollectibles
                                 gameMode={gameMode}
                                 collectedGems={collectedGems}
                                 burstEvent={burstEvent}
                             />
 
-                            {/* 4-Mode Camera & Physics Controller */}
+                            {/* Smooth Physics, Cave-Entry Rig & Multi-Mode Camera */}
                             <WorldSimulation
                                 simRef={simRef}
                                 controlsRef={controlsRef}
                                 showHeroWelcome={showHeroWelcome}
                                 gameMode={gameMode}
-                                cameraMode={cameraMode}
+                                cameraMode={cameraSettings.cameraMode}
                                 cardOpen={cardOpen}
                                 collectedGemsRef={collectedGemsRef}
                                 onArriveAutoStation={handleArriveAutoStation}
@@ -792,11 +902,11 @@ const World3DPage = () => {
                                 onProximityChange={handleProximityChange}
                             />
 
-                            {cameraMode === 'orbit' && !showHeroWelcome && (
+                            {cameraSettings.cameraMode === 'orbit' && !showHeroWelcome && (
                                 <OrbitControls
                                     makeDefault
                                     enablePan={false}
-                                    minDistance={11.5}
+                                    minDistance={9.8}
                                     maxDistance={32}
                                     enableDamping
                                     dampingFactor={0.07}
@@ -807,16 +917,16 @@ const World3DPage = () => {
                 </WebGLErrorBoundary>
             </div>
 
-            {/* TOP-LEFT CORNER PILL: RETURN TO PORTFOLIO */}
+            {/* TOP-LEFT PILL: PORTFOLIO */}
             <Link
                 to="/"
-                className="fixed left-3 top-3 sm:left-5 sm:top-4 z-50 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 px-3.5 sm:px-4 text-xs sm:text-sm font-medium text-[#F1DDB5] backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45),inset_0_1px_0_rgba(255,250,240,0.2)] transition-transform hover:-translate-y-0.5 hover:bg-[#1C1A3D]/85"
+                className="fixed left-3 top-3 sm:left-5 sm:top-4 z-50 inline-flex h-[40px] sm:min-h-[42px] items-center gap-1.5 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 px-3 sm:px-4 text-xs sm:text-sm font-medium text-[#F1DDB5] backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45),inset_0_1px_0_rgba(255,250,240,0.2)] transition-transform hover:-translate-y-0.5"
             >
                 <ArrowLeft size={15} />
-                <span className="hidden sm:inline">Portfolio</span>
+                <span>Portfolio</span>
             </Link>
 
-            {/* TOP-CENTER MECHANICAL SPLIT-FLAP DEPARTURE BOARD (Visible once Hero Card dismissed) */}
+            {/* TOP-CENTER MECHANICAL SPLIT-FLAP DEPARTURE BOARD */}
             {!showHeroWelcome && (
                 <SplitFlapBoard
                     stationIndex={activeStationIdx}
@@ -828,34 +938,44 @@ const World3DPage = () => {
                 />
             )}
 
-            {/* TOP-RIGHT CORNER PILL: SOUND, TEXT VIEW & RESUME */}
-            <div className="fixed right-3 top-3 sm:right-5 sm:top-4 z-50 flex items-center gap-2">
+            {/* TOP-RIGHT PILL: CAMERA SETTINGS, TEXT VIEW & RESUME (Zero Sound Buttons!) */}
+            <div className="fixed right-3 top-3 sm:right-5 sm:top-4 z-50 flex items-center gap-1.5 sm:gap-2">
+                {!showHeroWelcome && (
+                    <button
+                        type="button"
+                        onClick={() => setSettingsOpen((o) => !o)}
+                        title="Camera & 3D Settings"
+                        aria-label="Open 3D camera settings"
+                        className={`inline-flex h-[40px] sm:min-h-[42px] items-center gap-1.5 rounded-full border px-3 sm:px-3.5 text-xs font-semibold backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45)] transition-all ${
+                            settingsOpen
+                                ? 'border-[#F4CF57] bg-[#F4CF57] text-[#19162D]'
+                                : 'border-[#FFFAF0]/16 bg-[#1C1A3D]/68 text-[#F1DDB5] hover:bg-[#1C1A3D]/90'
+                        }`}
+                    >
+                        <Sliders size={14} className={settingsOpen ? 'text-[#19162D]' : 'text-[#F4CF57]'} />
+                        <span>Settings</span>
+                    </button>
+                )}
+
                 <Link
                     to="/3d-world/text"
                     title="Accessible Text Reader View"
-                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 px-3.5 text-xs sm:text-sm font-medium text-[#F1DDB5] backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45),inset_0_1px_0_rgba(255,250,240,0.2)] transition-transform hover:-translate-y-0.5 hover:bg-[#1C1A3D]/85"
+                    className="inline-flex h-[40px] sm:min-h-[42px] items-center gap-1.5 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 px-3 sm:px-3.5 text-xs font-medium text-[#F1DDB5] backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45)] transition-transform hover:-translate-y-0.5"
                 >
                     <BookOpen size={14} className="text-[#F4CF57]" />
-                    <span className="hidden sm:inline">Text View</span>
+                    <span className="hidden sm:inline">Text</span>
                 </Link>
-                <button
-                    type="button"
-                    onClick={toggleMute}
-                    title={muted ? 'Unmute Sound FX' : 'Mute Sound FX'}
-                    className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 text-[#F1DDB5] backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45),inset_0_1px_0_rgba(255,250,240,0.2)] transition-colors hover:bg-[#1C1A3D]/90"
-                >
-                    {muted ? <VolumeX size={16} className="text-[#EE8AA8]" /> : <Volume2 size={16} className="text-[#F4CF57]" />}
-                </button>
+
                 <Link
                     to="/resume"
-                    className="hidden sm:inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 px-4 text-xs sm:text-sm font-medium text-[#F1DDB5] backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45),inset_0_1px_0_rgba(255,250,240,0.2)] transition-transform hover:-translate-y-0.5"
+                    className="hidden md:inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 px-4 text-xs sm:text-sm font-medium text-[#F1DDB5] backdrop-blur-xl shadow-[0_12px_30px_rgba(25,22,45,0.45)] transition-transform hover:-translate-y-0.5"
                 >
                     <FileText size={14} className="text-[#F4CF57]" />
                     <span>Resume</span>
                 </Link>
             </div>
 
-            {/* OPENING FROSTED GLASS HERO WELCOME CARD (mirrors og-image centerpiece!) */}
+            {/* OPENING FROSTED GLASS HERO WELCOME CARD */}
             {showHeroWelcome && (
                 <HeroWelcomeCard
                     onExploreWorld={handleExploreFromHero}
@@ -863,29 +983,10 @@ const World3DPage = () => {
                 />
             )}
 
-            {/* FLOATING ANNOUNCEMENT / ARRIVAL TOAST */}
-            {toastMsg && !showHeroWelcome && (
-                <div className="pointer-events-none fixed left-1/2 top-24 z-40 -translate-x-1/2">
-                    <div className="flex items-center gap-2 rounded-full border border-[#F4CF57]/40 bg-[#1C1A3D]/90 px-4 py-2 text-xs font-semibold text-[#F1DDB5] shadow-[0_8px_30px_rgba(25,22,45,0.65)] backdrop-blur-xl whitespace-nowrap">
-                        <Sparkles size={13} className="text-[#F4CF57]" />
-                        <span>{toastMsg}</span>
-                    </div>
-                </div>
-            )}
-
-            {/* MASTER CONDUCTOR ACHIEVEMENT BADGE */}
-            {isMasterConductor && (
-                <div className="pointer-events-none fixed left-5 top-16 z-40 hidden sm:flex items-center gap-2 rounded-full border border-[#F4CF57]/50 bg-[#1C1A3D]/85 px-3.5 py-1.5 text-xs font-bold text-[#F4CF57] backdrop-blur-md">
-                    <Trophy size={14} />
-                    <span>Master Planet Conductor!</span>
-                </div>
-            )}
-
-            {/* GAME MODE TELEMETRY & DRIVING PAD */}
+            {/* SLIM CENTERED GAME TELEMETRY STRIP (Replaces Left Side HUD Clutter) */}
             {gameMode && !showHeroWelcome && (
-                <div className={`fixed left-3 top-20 z-40 flex-col gap-2 sm:left-5 sm:top-20 ${cardOpen ? 'hidden sm:flex' : 'flex'}`}>
-                    {/* Telemetry Score Pill */}
-                    <div className="flex items-center gap-2.5 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/80 px-3.5 py-1.5 text-[11px] font-semibold backdrop-blur-xl shadow-lg">
+                <div className="pointer-events-none fixed left-1/2 top-[120px] sm:top-[84px] z-35 -translate-x-1/2">
+                    <div className="flex items-center gap-3 rounded-full border border-[#FFFAF0]/16 bg-[#1C1A3D]/78 px-3.5 py-1 text-[11px] font-semibold backdrop-blur-xl shadow-lg">
                         <span className="flex items-center gap-1 text-[#F1DDB5] tabular-nums">
                             <Gauge size={13} className="text-[#F4CF57]" />
                             {hudSpeed} km/h
@@ -900,87 +1001,134 @@ const World3DPage = () => {
                             <Trophy size={12} />
                             {visitedStations.size}/{STATIONS.length}
                         </span>
-                        <span className="hidden sm:inline font-mono text-[#F1DDB5]/80 tabular-nums">
-                            · {score} pts
-                        </span>
-                    </div>
-
-                    {/* Docking Zone Prompt */}
-                    {inZone && (
-                        <button
-                            type="button"
-                            onClick={triggerDockAssist}
-                            className="flex items-center gap-2 rounded-full border border-[#F4CF57]/55 bg-[#D2563E]/90 px-4 py-2 text-xs font-bold text-[#FFFAF0] shadow-lg backdrop-blur-md animate-pulse hover:bg-[#D2563E]"
-                        >
-                            <MapPin size={14} />
-                            <span>At {STATIONS[nearestIdx]?.name} · Press E to Dock</span>
-                        </button>
-                    )}
-
-                    {/* Arcade Throttle / Brake / Turbo / Whistle Pad */}
-                    <div className="flex items-center gap-1.5 rounded-[22px] border border-[#FFFAF0]/16 bg-[#1C1A3D]/78 p-1.5 shadow-xl backdrop-blur-xl">
-                        <button
-                            type="button"
-                            onMouseDown={() => { worldAudio.unlock(); simRef.current.autoMoving = false; controlsRef.current.throttle = true; }}
-                            onMouseUp={() => { controlsRef.current.throttle = false; }}
-                            onMouseLeave={() => { controlsRef.current.throttle = false; }}
-                            onTouchStart={(e) => { e.preventDefault(); worldAudio.unlock(); simRef.current.autoMoving = false; controlsRef.current.throttle = true; }}
-                            onTouchEnd={() => { controlsRef.current.throttle = false; }}
-                            className="flex flex-col items-center justify-center rounded-[14px] bg-[#D2563E] px-3 py-2 text-[#FFFAF0] active:scale-95 hover:brightness-110"
-                            title="Hold W or Up Arrow"
-                        >
-                            <ChevronUp size={16} />
-                            <span className="text-[10px] font-bold uppercase tracking-wider">Drive</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onMouseDown={() => { worldAudio.unlock(); simRef.current.autoMoving = false; controlsRef.current.brake = true; }}
-                            onMouseUp={() => { controlsRef.current.brake = false; }}
-                            onMouseLeave={() => { controlsRef.current.brake = false; }}
-                            onTouchStart={(e) => { e.preventDefault(); worldAudio.unlock(); simRef.current.autoMoving = false; controlsRef.current.brake = true; }}
-                            onTouchEnd={() => { controlsRef.current.brake = false; }}
-                            className="flex flex-col items-center justify-center rounded-[14px] border border-[#F1DDB5]/20 bg-[#F1DDB5]/10 px-3 py-2 text-[#F1DDB5] active:scale-95 hover:bg-[#F1DDB5]/20"
-                            title="Hold S or Down Arrow"
-                        >
-                            <ChevronDown size={16} />
-                            <span className="text-[10px] font-bold uppercase tracking-wider">Brake</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onMouseDown={() => { worldAudio.unlock(); controlsRef.current.boost = true; controlsRef.current.throttle = true; }}
-                            onMouseUp={() => { controlsRef.current.boost = false; controlsRef.current.throttle = false; }}
-                            onMouseLeave={() => { controlsRef.current.boost = false; controlsRef.current.throttle = false; }}
-                            onTouchStart={(e) => { e.preventDefault(); worldAudio.unlock(); controlsRef.current.boost = true; controlsRef.current.throttle = true; }}
-                            onTouchEnd={() => { controlsRef.current.boost = false; controlsRef.current.throttle = false; }}
-                            className="flex flex-col items-center justify-center rounded-[14px] border border-[#F4CF57]/40 bg-[#F4CF57]/18 px-2.5 py-2 text-[#F4CF57] active:scale-95 hover:bg-[#F4CF57]/30"
-                            title="Hold Shift for Turbo Boost"
-                        >
-                            <Flame size={15} />
-                            <span className="text-[10px] font-bold uppercase tracking-wider">Turbo</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={triggerHorn}
-                            className="flex flex-col items-center justify-center rounded-[14px] border border-[#F1DDB5]/20 bg-[#F1DDB5]/10 px-2.5 py-2 text-[#F1DDB5] active:scale-95 hover:bg-[#F1DDB5]/20"
-                            title="Press Space for Train Whistle"
-                        >
-                            <Bell size={15} />
-                            <span className="text-[10px] font-bold uppercase tracking-wider">Horn</span>
-                        </button>
                     </div>
                 </div>
             )}
 
-            {/* STATION DETAILS DRAWER (Right Dock on Desktop, Bottom Sheet on Mobile) */}
+            {/* CENTERED ARRIVAL / STATUS NOTICE */}
+            {toastMsg && !showHeroWelcome && (
+                <div className="pointer-events-none fixed left-1/2 top-[154px] sm:top-[118px] z-40 -translate-x-1/2">
+                    <div className="flex items-center gap-2 rounded-full border border-[#F4CF57]/40 bg-[#1C1A3D]/90 px-4 py-1.5 text-xs font-semibold text-[#F1DDB5] shadow-[0_8px_30px_rgba(25,22,45,0.65)] backdrop-blur-xl whitespace-nowrap">
+                        <Sparkles size={13} className="text-[#F4CF57]" />
+                        <span>{toastMsg}</span>
+                    </div>
+                </div>
+            )}
+
+            {/* CENTERED STATION DOCK PROMPT IN GAME MODE */}
+            {gameMode && !showHeroWelcome && inZone && !cardOpen && (
+                <div className="fixed bottom-[144px] sm:bottom-24 left-1/2 z-40 -translate-x-1/2">
+                    <button
+                        type="button"
+                        onClick={triggerDockAssist}
+                        className="flex items-center gap-2 rounded-full border border-[#F4CF57]/70 bg-[#D2563E]/95 px-4 py-2 text-xs font-bold text-[#FFFAF0] shadow-xl backdrop-blur-md animate-pulse whitespace-nowrap hover:brightness-110 active:scale-95"
+                    >
+                        <MapPin size={14} />
+                        <span>At {STATIONS[nearestIdx]?.name} · Open Station</span>
+                    </button>
+                </div>
+            )}
+
+            {/* MOBILE & TOUCH BOTTOM GAME CONTROLLERS: BRAKE (Left Thumb) & ACCELERATOR + TURBO (Right Thumb) */}
+            {gameMode && !showHeroWelcome && !cardOpen && (
+                <>
+                    {/* Bottom-Left Pedal: BRAKE / REVERSE */}
+                    <button
+                        type="button"
+                        style={{ touchAction: 'none' }}
+                        onPointerDown={(e) => {
+                            e.preventDefault();
+                            e.currentTarget.setPointerCapture?.(e.pointerId);
+                            setControlFlag('brake', true);
+                        }}
+                        onPointerUp={() => setControlFlag('brake', false)}
+                        onPointerCancel={() => setControlFlag('brake', false)}
+                        onLostPointerCapture={() => setControlFlag('brake', false)}
+                        onContextMenu={(e) => e.preventDefault()}
+                        className={`fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-45 flex min-h-[60px] min-w-[108px] sm:min-w-[126px] items-center justify-center gap-2 rounded-[22px] border px-4 py-2.5 shadow-[0_12px_32px_rgba(15,12,28,0.65)] backdrop-blur-xl transition-all select-none ${
+                            pedalState.brake
+                                ? 'scale-95 border-[#EE8AA8] bg-[#C2577A] text-[#FFFAF0]'
+                                : 'border-[#FFFAF0]/20 bg-[#1C1A3D]/82 text-[#F1DDB5] hover:bg-[#1C1A3D]'
+                        }`}
+                        title="Hold S / Down Arrow to Brake or Reverse"
+                    >
+                        <OctagonAlert size={18} className={pedalState.brake ? 'text-[#FFFAF0]' : 'text-[#EE8AA8]'} />
+                        <div className="text-left leading-tight">
+                            <div className="text-xs font-bold uppercase tracking-wider">Brake</div>
+                            <div className="text-[10px] opacity-75">Stop / Rev</div>
+                        </div>
+                    </button>
+
+                    {/* Bottom-Right Pedals: TURBO & ACCELERATOR */}
+                    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-45 flex items-end gap-2">
+                        <button
+                            type="button"
+                            style={{ touchAction: 'none' }}
+                            onPointerDown={(e) => {
+                                e.preventDefault();
+                                e.currentTarget.setPointerCapture?.(e.pointerId);
+                                setControlFlag('boost', true);
+                                setControlFlag('throttle', true);
+                            }}
+                            onPointerUp={() => {
+                                setControlFlag('boost', false);
+                                setControlFlag('throttle', false);
+                            }}
+                            onPointerCancel={() => {
+                                setControlFlag('boost', false);
+                                setControlFlag('throttle', false);
+                            }}
+                            onLostPointerCapture={() => {
+                                setControlFlag('boost', false);
+                                setControlFlag('throttle', false);
+                            }}
+                            onContextMenu={(e) => e.preventDefault()}
+                            className={`flex min-h-[54px] flex-col items-center justify-center rounded-[18px] border px-3 py-2 shadow-xl backdrop-blur-xl transition-all select-none ${
+                                pedalState.boost
+                                    ? 'scale-95 border-[#FFFAF0] bg-[#F4CF57] text-[#19162D]'
+                                    : 'border-[#F4CF57]/40 bg-[#1C1A3D]/82 text-[#F4CF57] hover:bg-[#F4CF57]/20'
+                            }`}
+                            title="Hold Shift for Turbo Speed"
+                        >
+                            <Flame size={16} />
+                            <span className="mt-0.5 text-[9px] font-bold uppercase tracking-wider">Turbo</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            style={{ touchAction: 'none' }}
+                            onPointerDown={(e) => {
+                                e.preventDefault();
+                                e.currentTarget.setPointerCapture?.(e.pointerId);
+                                setControlFlag('throttle', true);
+                            }}
+                            onPointerUp={() => setControlFlag('throttle', false)}
+                            onPointerCancel={() => setControlFlag('throttle', false)}
+                            onLostPointerCapture={() => setControlFlag('throttle', false)}
+                            onContextMenu={(e) => e.preventDefault()}
+                            className={`flex min-h-[60px] min-w-[120px] sm:min-w-[140px] items-center justify-center gap-2 rounded-[22px] border px-4 py-2.5 shadow-[0_12px_32px_rgba(15,12,28,0.65)] backdrop-blur-xl transition-all select-none ${
+                                pedalState.throttle
+                                    ? 'scale-95 border-[#FFFAF0] bg-[#D2563E] text-[#FFFAF0]'
+                                    : 'border-[#D2563E]/65 bg-[#D2563E]/90 text-[#FFFAF0] hover:bg-[#D2563E]'
+                            }`}
+                            title="Hold W / Up Arrow to Accelerate"
+                        >
+                            <ArrowUp size={20} strokeWidth={2.5} />
+                            <div className="text-left leading-tight">
+                                <div className="text-xs font-bold uppercase tracking-wider">Accelerator</div>
+                                <div className="text-[10px] opacity-85">Hold to Drive</div>
+                            </div>
+                        </button>
+                    </div>
+                </>
+            )}
+
+            {/* STATION DETAILS DRAWER (Only opens when user stops at or selects a station) */}
             {!showHeroWelcome && (
                 <StationOverlayCard
                     stationIndex={activeStationIdx}
                     isOpen={cardOpen}
                     onClose={() => setCardOpen(false)}
-                    onReopen={() => setCardOpen(true)}
                     onPrevStation={handlePrevStation}
                     onNextStation={handleNextStation}
                     onPostcardSent={handlePostcardSent}
@@ -990,17 +1138,29 @@ const World3DPage = () => {
                 />
             )}
 
-            {/* BOTTOM FROSTED STATION DOCK BAR (Visible once Hero Card dismissed) */}
+            {/* CAMERA SETTINGS MODAL */}
+            <WorldSettingsModal
+                isOpen={settingsOpen}
+                settings={cameraSettings}
+                onUpdateSettings={setCameraSettings}
+                onSaveSettings={handleSaveCameraSettings}
+                onResetSettings={handleResetCameraSettings}
+                onClose={() => setSettingsOpen(false)}
+            />
+
+            {/* BOTTOM FROSTED STATION & CAMERA DOCK (Raised cleanly above mobile pedals when in Game Mode!) */}
             {!showHeroWelcome && (
                 <nav
-                    aria-label="Planet Stations & Controls"
-                    className="pointer-events-auto fixed bottom-3 left-1/2 z-40 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1.5 sm:gap-2 rounded-[32px] border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 px-2.5 py-2 shadow-[0_16px_40px_rgba(25,22,45,0.65),inset_0_1px_0_rgba(255,250,240,0.22)] backdrop-blur-xl sm:bottom-5"
+                    aria-label="Planet Stations & Camera Controls"
+                    className={`pointer-events-auto fixed left-1/2 z-40 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-1 sm:gap-2 rounded-[28px] sm:rounded-[32px] border border-[#FFFAF0]/16 bg-[#1C1A3D]/72 px-2 py-1.5 sm:px-3 sm:py-2 shadow-[0_16px_40px_rgba(25,22,45,0.65),inset_0_1px_0_rgba(255,250,240,0.22)] backdrop-blur-xl transition-all ${
+                        gameMode && !cardOpen ? 'bottom-[78px] sm:bottom-5' : 'bottom-3 sm:bottom-5'
+                    }`}
                 >
-                    {/* Station Circular Stop Buttons with Connected Rail Hairline & Golden Visited Lantern Dots */}
-                    <div className="relative flex items-center gap-1.5 sm:gap-2 overflow-x-auto px-1">
+                    {/* Station Circular Stop Buttons */}
+                    <div className="relative flex items-center gap-1 sm:gap-1.5 overflow-x-auto px-0.5">
                         <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute left-5 right-5 top-1/2 h-[1px] bg-[#F1DDB5]/18"
+                            className="pointer-events-none absolute left-4 right-4 top-1/2 h-[1px] bg-[#F1DDB5]/18"
                         />
                         {STATIONS.map((st) => {
                             const active = activeStationIdx === st.index;
@@ -1012,16 +1172,15 @@ const World3DPage = () => {
                                     onClick={() => handleStationButton(st.index)}
                                     title={`${st.code}: ${st.section} — ${st.name}`}
                                     aria-current={active ? 'location' : undefined}
-                                    className={`relative z-10 flex h-10 w-10 sm:h-11 sm:w-auto sm:px-3.5 shrink-0 items-center justify-center gap-1.5 rounded-full font-mono text-xs font-semibold transition-all duration-200 ${
+                                    className={`relative z-10 flex h-9 w-9 sm:h-11 sm:w-auto sm:px-3.5 shrink-0 items-center justify-center gap-1.5 rounded-full font-mono text-[11px] sm:text-xs font-semibold transition-all duration-200 ${
                                         active
                                             ? 'bg-[#F1DDB5] text-[#19162D] shadow-[0_6px_16px_rgba(25,22,45,0.6)]'
-                                            : 'bg-[#F1DDB5]/10 text-[#F1DDB5] hover:bg-[#F1DDB5]/20 hover:-translate-y-0.5'
+                                            : 'bg-[#F1DDB5]/10 text-[#F1DDB5] hover:bg-[#F1DDB5]/20'
                                     }`}
                                 >
                                     <span>{st.code}</span>
-                                    <span className="hidden md:inline font-sans text-xs">{st.section}</span>
+                                    <span className="hidden lg:inline font-sans text-xs">{st.section}</span>
 
-                                    {/* Glowing Lantern Dot when Station has been visited/docked */}
                                     {visited && (
                                         <span
                                             aria-hidden="true"
@@ -1033,31 +1192,36 @@ const World3DPage = () => {
                         })}
                     </div>
 
-                    {/* Vertical Divider */}
                     <div className="h-6 w-px bg-[#F1DDB5]/20 shrink-0 mx-0.5" aria-hidden="true" />
 
-                    {/* Camera Cycle (Train Follow / Driver Cab / Free Orbit) */}
+                    {/* Quick Camera Preset Cycle (Near / Long Width / Inside Engine / Orbit) */}
                     <button
                         type="button"
-                        onClick={cycleCameraMode}
-                        title={`Camera: ${cameraMode} (Click to switch)`}
-                        className={`flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border transition-all ${
-                            cameraMode === 'cab'
+                        onClick={cycleCameraPreset}
+                        title={`Switch Camera (Current: ${cameraSettings.cameraMode === 'cab' ? 'Inside Engine' : cameraSettings.cameraMode === 'orbit' ? 'Orbit' : cameraSettings.preset === 'wide' ? 'Long Width' : 'Near Train'})`}
+                        className={`flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border transition-all ${
+                            cameraSettings.cameraMode === 'cab'
                                 ? 'border-[#F4CF57] bg-[#F4CF57] text-[#19162D]'
-                                : cameraMode === 'orbit'
+                                : cameraSettings.cameraMode === 'orbit'
                                     ? 'border-[#3FA39C] bg-[#3FA39C] text-[#FFFAF0]'
                                     : 'border-[#F1DDB5]/22 text-[#F1DDB5] hover:bg-[#F1DDB5]/15'
                         }`}
                     >
-                        {cameraMode === 'cab' ? <Eye size={16} /> : cameraMode === 'orbit' ? <Globe size={16} /> : <Train size={16} />}
+                        {cameraSettings.cameraMode === 'cab' ? (
+                            <Eye size={16} />
+                        ) : cameraSettings.cameraMode === 'orbit' ? (
+                            <Globe size={16} />
+                        ) : (
+                            <Train size={16} />
+                        )}
                     </button>
 
                     {/* Game Mode Toggle */}
                     <button
                         type="button"
                         onClick={toggleGameMode}
-                        title={gameMode ? 'Exit Game Mode' : 'Play Express Driver Game Mode'}
-                        className={`flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border transition-all ${
+                        title={gameMode ? 'Switch to Auto-Tour Mode' : 'Play Express Game Mode'}
+                        className={`flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border transition-all ${
                             gameMode
                                 ? 'border-[#F4CF57] bg-[#F4CF57] text-[#19162D]'
                                 : 'border-[#F1DDB5]/22 text-[#F1DDB5] hover:bg-[#F1DDB5]/15'
@@ -1066,22 +1230,12 @@ const World3DPage = () => {
                         <Gamepad2 size={16} />
                     </button>
 
-                    {/* Train Horn */}
-                    <button
-                        type="button"
-                        onClick={triggerHorn}
-                        title="Sound Train Whistle (Space)"
-                        className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#F1DDB5]/22 text-[#F1DDB5] transition-all hover:bg-[#F1DDB5]/15 active:scale-95"
-                    >
-                        <Bell size={16} />
-                    </button>
-
                     {/* Reset / Re-open Welcome Card */}
                     <button
                         type="button"
                         onClick={handleResetJourney}
-                        title="Reset Journey & View Welcome Card"
-                        className="flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-[#F1DDB5]/22 text-[#F1DDB5]/80 transition-all hover:bg-[#F1DDB5]/15 hover:-rotate-45"
+                        title="Reset Journey"
+                        className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full border border-[#F1DDB5]/22 text-[#F1DDB5]/80 transition-all hover:bg-[#F1DDB5]/15"
                     >
                         <RotateCcw size={15} />
                     </button>

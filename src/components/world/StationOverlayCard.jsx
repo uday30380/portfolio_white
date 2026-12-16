@@ -15,7 +15,6 @@ import {
     Code2,
     Sparkles,
     Minimize2,
-    Maximize2,
     Github,
     Linkedin,
     Instagram,
@@ -177,7 +176,6 @@ const StationOverlayCard = ({
     stationIndex,
     isOpen,
     onClose,
-    onReopen,
     onPrevStation,
     onNextStation,
     onPostcardSent,
@@ -258,22 +256,7 @@ const StationOverlayCard = ({
     };
 
     if (!isOpen) {
-        return (
-            <button
-                type="button"
-                onClick={onReopen}
-                className="fixed bottom-24 right-4 z-40 sm:bottom-24 sm:right-6 flex items-center gap-2.5 rounded-full border border-[#F1DDB5]/25 bg-[#1C1A3D]/80 px-4 py-2.5 text-xs font-semibold text-[#F1DDB5] shadow-[0_12px_32px_rgba(25,22,45,0.65)] backdrop-blur-xl transition-all hover:scale-105 hover:border-[#F4CF57]"
-            >
-                <span
-                    className="h-2.5 w-2.5 rounded-full shadow-[0_0_8px_currentColor]"
-                    style={{ backgroundColor: station.accent, color: station.accent }}
-                />
-                <span>
-                    Platform {station.code}: {station.section}
-                </span>
-                <Maximize2 size={14} className="text-[#F4CF57]" />
-            </button>
-        );
+        return null;
     }
 
     const email = data?.contact?.email || resume?.header?.email || 'udaykiranvempati123@gmail.com';
@@ -283,7 +266,7 @@ const StationOverlayCard = ({
     return (
         <aside
             aria-label={`${station.section} Station Card`}
-            className="fixed bottom-0 left-0 right-0 z-50 flex max-h-[60dvh] flex-col overflow-hidden rounded-t-[28px] border border-[#FFFAF0]/16 bg-[#1C1A3D]/68 text-[#F1DDB5] shadow-[0_20px_60px_rgba(25,22,45,0.75),inset_0_1px_0_rgba(255,250,240,0.28)] backdrop-blur-xl sm:bottom-24 sm:left-auto sm:right-6 sm:top-20 sm:max-h-[calc(100vh-12rem)] sm:w-[420px] sm:rounded-[32px]"
+            className="fixed bottom-0 left-0 right-0 z-50 flex max-h-[72dvh] flex-col overflow-hidden rounded-t-[28px] border border-[#FFFAF0]/16 bg-[#1C1A3D]/78 text-[#F1DDB5] shadow-[0_20px_60px_rgba(25,22,45,0.8),inset_0_1px_0_rgba(255,250,240,0.28)] backdrop-blur-xl sm:bottom-24 sm:left-auto sm:right-6 sm:top-20 sm:max-h-[calc(100vh-12rem)] sm:w-[410px] sm:rounded-[32px]"
         >
             {/* Card Header */}
             <div className="flex items-start justify-between gap-3 border-b border-[#F1DDB5]/14 px-5 py-4">
