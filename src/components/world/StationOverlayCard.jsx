@@ -29,39 +29,39 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 const aboutTimeline = [
     {
-        year: 'Year 4 · 2025–2026',
-        title: 'Full-stack engineering & scale',
-        desc: 'Architecting cloud microservices, leading APRAMEYA AI Club, and preparing for engineering roles.',
+        year: 'Nov 2026 – Present',
+        title: 'Google Student Ambassador, VEMSTACK & Lovmi Intern',
+        desc: 'Hosting Gemini AI sessions (Game On Night) at KL University, founding MSME studio VEMSTACK (vemstack.in), and interning at Lovmi Private Limited.',
     },
     {
-        year: 'Year 3 · 2024–2025',
-        title: 'Design leadership & client work',
-        desc: 'Provision Wing Lead at FOCUS Club, brand identities for real clients, and Canva official recognition.',
+        year: 'Jun – Nov 2026',
+        title: 'SAMYAK 2026 Web Chief, APRAMEYA & Rubicorn Intern',
+        desc: 'President of 23-member APRAMEYA AI Club, Chief – Website & Drafting for klsamyak.in, built klfocus.in, and interned at Rubicorn Technologies.',
     },
     {
-        year: 'Year 2 · 2023–2024',
-        title: 'Amazon Appstore publisher & RPA Admin',
-        desc: 'Founded & shipped SimpleTasks (400+ users) and served as Web Administrator for KL RPA Club.',
+        year: 'Sep 2025 – May 2026',
+        title: 'SimpleTasks Founder & Design Leadership',
+        desc: 'Shipped SimpleTasks (400+ users on Amazon Appstore; KL University 2026 Magazine feature & Dean recognition); FOCUS & Abhi Entertainment Designer.',
     },
     {
-        year: 'Year 1 · 2022–2023',
-        title: 'CS Foundations & Hackathons',
-        desc: 'Started B.Tech CSE at KL University (9.52 CGPA) focusing on Java, DSA, and rapid prototyping.',
+        year: '2024 – 2025',
+        title: 'B.Tech CSE Entry & RPA Tech Club',
+        desc: 'Started B.Tech CSE at KL University (9.52 CGPA) after Narayana Junior College; built rpa-club.web.app as Web Administrator.',
     },
 ];
 
 const skillClusters = [
     {
         title: 'Frontend & Interactive UI',
-        items: ['React 19', 'Vite', 'JavaScript (ES6+)', 'Tailwind CSS', 'Three.js / WebGL', 'Responsive UI'],
+        items: ['React', 'Three.js / WebGL', 'JavaScript (ES6+)', 'Tailwind CSS', 'Vite', 'Responsive UI'],
     },
     {
-        title: 'Backend, Cloud & DevOps',
-        items: ['Java (OOP / Spring Boot)', 'Firebase (Firestore, Auth)', 'AWS EC2 & Docker', 'Terraform', 'REST APIs', 'SQL'],
+        title: 'Backend, Cloud & AI',
+        items: ['AWS & Terraform', 'Docker Compose', 'Firebase (Firestore, Auth)', 'Java & Spring Boot', 'Prompt Engineering', 'AI Automation'],
     },
     {
         title: 'Design & Leadership',
-        items: ['Figma', 'Canva (Certified)', 'Adobe Tools', 'UI/UX Prototyping', 'Visual Branding', 'Technical Leadership'],
+        items: ['Canva for Work', 'Adobe Tools & Figma', 'Claude Code', 'UI/UX Prototyping', 'Visual Branding', 'EN / TE / KO'],
     },
 ];
 
@@ -164,12 +164,12 @@ const ProjectMiniCard = ({ project }) => {
 };
 
 const INTEREST_CHIPS = [
-    'Cloud Microservices',
-    'Interactive UI',
+    'Prompt Engineering',
+    'AWS & Terraform',
+    'Full-Stack React',
+    'Gemini AI Sessions',
     '3D WebGL Worlds',
-    'AI Communities',
-    'Poster Typography',
-    'Product Engineering',
+    'Studio Branding (VEMSTACK)',
 ];
 
 const StationOverlayCard = ({
@@ -184,7 +184,7 @@ const StationOverlayCard = ({
     isVisited,
 }) => {
     const { data } = useData() || {};
-    const { resume } = useResume() || {};
+    const { resumeData: resume } = useResume() || {};
 
     const station = STATIONS[stationIndex] || STATIONS[0];
     const [msgForm, setMsgForm] = useState({ name: '', email: '', message: '' });
@@ -334,7 +334,7 @@ const StationOverlayCard = ({
                                     Uday Kiran Vempati
                                 </div>
                                 <div className="text-xs text-[#F1DDB5]/75">
-                                    Full-stack developer · Designer · KL University
+                                    Google Student Ambassador · Founder, VEMSTACK · KL University
                                 </div>
                             </div>
                         </div>
@@ -368,7 +368,16 @@ const StationOverlayCard = ({
                                 <span>Resume</span>
                             </Link>
                             <a
-                                href={data?.contact?.github || 'https://github.com/uday30380'}
+                                href="https://vemstack.in"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#F1DDB5]/25 bg-[#F1DDB5]/8 px-3.5 py-2 text-xs font-medium text-[#F1DDB5] hover:bg-[#F1DDB5]/16"
+                            >
+                                <ExternalLink size={14} />
+                                <span>VEMSTACK</span>
+                            </a>
+                            <a
+                                href={data?.contact?.github && data.contact.github !== 'https://github.com/' ? data.contact.github : 'https://github.com/uday30380'}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 rounded-full border border-[#F1DDB5]/25 bg-[#F1DDB5]/8 px-3.5 py-2 text-xs font-medium text-[#F1DDB5] hover:bg-[#F1DDB5]/16"
@@ -377,7 +386,7 @@ const StationOverlayCard = ({
                                 <span>GitHub</span>
                             </a>
                             <a
-                                href={data?.contact?.linkedin || 'https://linkedin.com/in/udaykiran-vempati'}
+                                href={data?.contact?.linkedin && data.contact.linkedin !== 'https://linkedin.com/' ? data.contact.linkedin : 'https://www.linkedin.com/in/udaykiran-vempati'}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 rounded-full border border-[#F1DDB5]/25 bg-[#F1DDB5]/8 px-3.5 py-2 text-xs font-medium text-[#F1DDB5] hover:bg-[#F1DDB5]/16"

@@ -1,6 +1,6 @@
 /**
  * Seed data for Uday Kiran Vempati's Resume
- * Matches Section 6 specifications exactly.
+ * Synced with LinkedIn Profile PDF (December 2026).
  */
 
 export const initialResumeData = {
@@ -13,12 +13,12 @@ export const initialResumeData = {
         github: "github.com/uday30380",
         portfolio: "udaykiranportfolio.web.app"
     },
-    profile: "Computer Science student (CGPA 9.52) and full-stack web developer who builds and ships cloud-hosted products people actually use. Founder of SimpleTasks (400+ users, live on the Amazon Appstore). Looking to build responsive, fast web apps with React, JavaScript, Firebase and cloud platforms as a Web Developer Intern.",
+    profile: "B.Tech CSE student at KL University (CGPA 9.52), Google Student Ambassador (Gemini), and Founder of VEMSTACK & SimpleTasks (400+ users, Amazon Appstore; featured in KL University 2026 Magazine). Built klfocus.in & klsamyak.in; open to Web Developer internships.",
     education: [
         {
             id: "edu-1",
             institution: "K L University (KLEF)",
-            location: "Vaddeswaram",
+            location: "Vaddeswaram, AP",
             degree: "B.Tech, Computer Science & Engineering",
             startYear: "2024",
             endYear: "2028",
@@ -31,9 +31,9 @@ export const initialResumeData = {
         },
         {
             id: "edu-2",
-            institution: "Intermediate (Class XII)",
-            location: "Andhra Pradesh",
-            degree: "Board of Intermediate Education, Andhra Pradesh",
+            institution: "Narayana Junior College",
+            location: "Nidamanuru, AP",
+            degree: "Intermediate (Class XII) · AP BIE",
             startYear: "",
             endYear: "",
             endLabel: "",
@@ -64,40 +64,37 @@ export const initialResumeData = {
             title: "SimpleTasks – productivity web & mobile app",
             role: "founder, full-stack",
             techStack: "Firebase, JavaScript, Cloud Hosting, Amazon Appstore",
-            dates: "2025 – present",
-            link: "",
+            dates: "Sep 2025 – present",
+            link: "simpletasks.online",
             bullets: [
-                "Designed, built and launched a task and habit-tracking app with 400+ registered users; published on the Amazon Appstore.",
-                "Built an admin dashboard tracking users and activity, and an automated daily engagement email pipeline to the full user base.",
-                "Recognised by the Dean of Academics, K L University (Feb 2026)."
+                "Built and published a task & habit app with 400+ registered users on the Amazon Appstore; featured in KL University 2026 Magazine.",
+                "Built an admin dashboard, automated daily engagement email pipeline, and earned recognition from the Dean of Academics (Feb 2026)."
             ],
             order: 1,
             visible: true
         },
         {
             id: "proj-2",
-            title: "Library Microservices System – cloud-deployed backend",
-            role: "AWS",
-            techStack: "Spring Boot, Eureka, API Gateway, JWT, Docker Compose, Terraform, AWS EC2",
-            dates: "Nov 2026",
-            link: "",
+            title: "klfocus.in & klsamyak.in – university flagship websites",
+            role: "lead & chief web",
+            techStack: "React, Three.js, Firebase, Cloudflare",
+            dates: "2026",
+            link: "klsamyak.in",
             bullets: [
-                "Built a microservices library system with service discovery (Eureka) and a single API gateway.",
-                "Secured APIs with JWT login and role-based access (admin and user).",
-                "Containerised the services with Docker Compose and provisioned the AWS infrastructure with Terraform."
+                "Built klfocus.in (React, Three.js, Firebase) and served as Chief – Website & Drafting for SAMYAK 2026 fest (Certificate of Appreciation)."
             ],
             order: 2,
             visible: true
         },
         {
             id: "proj-3",
-            title: "klsamyak.in – SAMYAK 2026 university fest website",
-            role: "co-developer",
-            techStack: "Web design & development",
-            dates: "2026",
-            link: "https://klsamyak.in",
+            title: "Library Microservices System – cloud-deployed backend",
+            role: "AWS",
+            techStack: "Spring Boot, Eureka, API Gateway, JWT, Docker Compose, Terraform, AWS EC2",
+            dates: "Nov 2026",
+            link: "",
             bullets: [
-                "Co-designed and developed the official fest website used for event registrations."
+                "Built microservices with Eureka discovery, single API gateway, JWT role-based auth, Docker Compose containers, and Terraform AWS infra."
             ],
             order: 3,
             visible: true
@@ -106,45 +103,117 @@ export const initialResumeData = {
     experience: [
         {
             id: "exp-1",
-            role: "President",
-            organisation: "APRAMEYA – AI & Autonomous Systems Club, K L University",
-            mode: "",
-            dates: "2026 – present",
+            role: "Google Student Ambassador (Gemini)",
+            organisation: "Google Student Ambassadors (India) · GID 14346",
+            mode: "campus",
+            dates: "Nov 2026 – present",
             bullets: [
-                "Lead a 23-member club; coordinated the hands-on workshop \"Firebase Frenzy: Build & Deploy Live\" (Oct 2026)."
+                "Host Gemini product trials (Game On Night with Gemini & Nano Banana) and campus AI sessions at KL University; run ambassador interviews."
             ],
             order: 1,
             visible: true
         },
         {
             id: "exp-2",
-            role: "Junior Graphic Designer",
-            organisation: "Abhi Entertainment Studio",
-            mode: "virtual",
-            dates: "Nov 2025 – present",
+            role: "Full Stack Developer Intern",
+            organisation: "Lovmi Private Limited",
+            mode: "",
+            dates: "Nov 2026 – present",
             bullets: [
-                "Create posters, thumbnails and brand visuals to tight deadlines; translate briefs into clear visual communication."
+                "Developing production full-stack web features, APIs, and responsive user interfaces."
             ],
             order: 2,
             visible: true
         },
         {
             id: "exp-3",
-            role: "Graphic Design Intern",
-            organisation: "InAmigos Foundation",
-            mode: "remote",
-            dates: "",
+            role: "Founder",
+            organisation: "VEMSTACK (vemstack.in)",
+            mode: "",
+            dates: "Nov 2026 – present",
             bullets: [
-                "Designed awareness and outreach creatives for a non-profit."
+                "MSME-registered studio building websites, web apps, UI/UX, graphic design and AI automation for businesses."
             ],
             order: 3,
             visible: true
+        },
+        {
+            id: "exp-4",
+            role: "President",
+            organisation: "APRAMEYA – AI & Autonomous Systems Club, KL University",
+            mode: "",
+            dates: "Oct 2026 – present",
+            bullets: [
+                "Lead a 23-member club; coordinated hands-on workshop \"Firebase Frenzy: Build & Deploy Live\" (Oct 2026)."
+            ],
+            order: 4,
+            visible: true
+        },
+        {
+            id: "exp-5",
+            role: "Full Stack Developer Intern",
+            organisation: "Rubicorn Technologies Pvt Ltd",
+            mode: "",
+            dates: "Jun 2026 – Aug 2026",
+            bullets: [
+                "Built and integrated full-stack web features during summer engineering internship."
+            ],
+            order: 5,
+            visible: true
+        },
+        {
+            id: "exp-6",
+            role: "Internshala Student Partner & Chief – Website & Drafting (SAMYAK 2026)",
+            organisation: "Internshala & K L University",
+            mode: "",
+            dates: "Sep 2026 – present",
+            bullets: [
+                "Led SAMYAK 2026 fest website (klsamyak.in) and campus Internshala Trainings campaigns."
+            ],
+            order: 6,
+            visible: true
+        },
+        {
+            id: "exp-7",
+            role: "Graphic Designer & Web Administrator",
+            organisation: "RPA Tech Club (rpa-club.web.app) & FOCUS KL University",
+            mode: "",
+            dates: "Jan 2024 – present",
+            bullets: [
+                "Built full-stack RPA Tech Club web platform with animations and backend workflows; lead creative design for FOCUS."
+            ],
+            order: 7,
+            visible: true
+        },
+        {
+            id: "exp-8",
+            role: "Junior Graphic Designer",
+            organisation: "Abhi Entertainment Studio",
+            mode: "virtual",
+            dates: "Nov 2025 – present",
+            bullets: [
+                "Create posters, thumbnails and brand visuals to tight deadlines."
+            ],
+            order: 8,
+            visible: false
+        },
+        {
+            id: "exp-9",
+            role: "Graphic Design Intern",
+            organisation: "InAmigos Foundation",
+            mode: "remote",
+            dates: "Jun 2025 – Jul 2025",
+            bullets: [
+                "Designed awareness and outreach creatives for a non-profit."
+            ],
+            order: 9,
+            visible: false
         }
     ],
     achievements: [
         {
             id: "ach-1",
-            text: "Google Cloud skill badges: Store, Process & Manage Data on Google Cloud; Create Your First Gemini Enterprise Application; Develop AI-Powered Prototypes in Google AI Studio; Introduction to Large Language Models (Google Cloud: Learn with Communities, 2026).",
+            text: "Certifications: Claude Code in Action; Advanced & Essentials Automation Certifications; Canva for Work; Code Red – Crack the Clinical Code; Google Cloud AI/Data Skill Badges (2026).",
             order: 1,
             visible: true
         },
@@ -156,7 +225,7 @@ export const initialResumeData = {
         },
         {
             id: "ach-3",
-            text: "L'Oréal Sustainability Challenge 2026 – cleared the Sustainability Discovery Round with LoopLine, a changeover-loss reduction concept (IoT sensing, data dashboard and AI SKU-sequencing to cut product, water and energy loss on filling lines).",
+            text: "L'Oréal Sustainability Challenge 2026 – cleared Sustainability Discovery Round with LoopLine (IoT sensing & AI SKU-sequencing).",
             order: 3,
             visible: true
         }
@@ -172,28 +241,28 @@ export const initialResumeData = {
         {
             id: "skill-2",
             label: "Web",
-            items: "React, Vite, REST APIs, Git & GitHub, responsive UI",
+            items: "React, Three.js, Vite, Tailwind CSS, REST APIs, Git & GitHub, responsive UI",
             order: 2,
             visible: true
         },
         {
             id: "skill-3",
             label: "Cloud & DevOps",
-            items: "Firebase, Google Cloud (Cloud Storage, Compute Engine, Cloud Functions, Pub/Sub), AWS (EC2, Docker deployment, Terraform), dashboards",
+            items: "Firebase, Google Cloud, AWS (EC2, Docker Compose, Terraform), dashboards",
             order: 3,
             visible: true
         },
         {
             id: "skill-4",
-            label: "AI",
-            items: "Generative AI, Gemini, prompt design",
+            label: "AI & Automation",
+            items: "Prompt Engineering, Gemini, Nano Banana, Claude Code, AI automation",
             order: 4,
             visible: true
         },
         {
             id: "skill-5",
             label: "Design",
-            items: "Canva, Adobe tools, UI design",
+            items: "Canva (Certified), Adobe tools, UI/UX design, branding",
             order: 5,
             visible: true
         },
@@ -207,7 +276,7 @@ export const initialResumeData = {
         {
             id: "skill-7",
             label: "Languages",
-            items: "English, Telugu, learning Korean",
+            items: "English (Professional), Telugu (Native), Korean (Elementary)",
             order: 7,
             visible: true
         }
@@ -221,6 +290,5 @@ export const initialResumeData = {
         achievements: true,
         skills: true
     },
-    updatedAt: "February 2026"
+    updatedAt: "December 2026"
 };
-

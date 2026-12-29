@@ -2,39 +2,39 @@ import React from 'react';
 
 const skillGroups = [
     {
-        title: 'Frontend',
+        title: 'Frontend & Interactive UI',
         skills: [
             'React',
+            'Three.js & WebGL',
             'JavaScript (ES6+)',
             'Tailwind CSS',
             'HTML5 & Modern CSS',
             'Responsive web design',
-            'State management',
             'Component architecture'
         ]
     },
     {
-        title: 'Backend and Cloud',
+        title: 'Backend, Cloud & AI',
         skills: [
-            'Java (OOP & Multithreading)',
-            'Firebase (Firestore, Auth, Storage)',
-            'REST APIs',
-            'Node.js basics',
-            'SQL & database design',
-            'Git & GitHub version control',
-            'Web deployment & hosting'
+            'Amazon Web Services (AWS)',
+            'Terraform & Docker Compose',
+            'Firebase (Firestore, Auth)',
+            'Java & Spring Boot',
+            'Prompt Engineering (Gemini)',
+            'REST APIs & SQL',
+            'Git & GitHub'
         ]
     },
     {
-        title: 'Design',
+        title: 'Design, Automation & Leadership',
         skills: [
-            'Figma',
-            'Canva (Certified)',
-            'UI/UX wireframing & prototyping',
+            'Canva for Work (Certified)',
+            'Adobe tools & Figma',
+            'Claude Code & AI automation',
             'Visual identity & branding',
-            'Design systems',
-            'Typography & layout',
-            'Creative direction'
+            'UI/UX wireframing',
+            'Club & product leadership',
+            'Languages: EN, TE, KO (Elem.)'
         ]
     }
 ];
@@ -49,7 +49,7 @@ const Skills = () => {
                         Skills & capabilities
                     </h2>
                     <p className="text-base text-[#4B5F5C] max-w-[620px]">
-                        The languages, frameworks, and creative tools I work with daily across software engineering and product design.
+                        The languages, cloud stacks, AI workflows, and creative tools I use across full-stack engineering and design studio work.
                     </p>
                 </div>
 

@@ -30,10 +30,11 @@ export const initConsoleLinks = (portfolioData) => {
 
   const socials = [
     { Platform: 'GitHub', URL: portfolioData?.social?.github || 'https://github.com/uday30380' },
-    { Platform: 'LinkedIn', URL: portfolioData?.social?.linkedin || 'https://www.linkedin.com/in/uday-kiran-vempati-9a9972288/' },
+    { Platform: 'LinkedIn', URL: portfolioData?.social?.linkedin || 'https://www.linkedin.com/in/udaykiran-vempati' },
+    { Platform: 'VEMSTACK Studio', URL: 'https://vemstack.in' },
     { Platform: 'Instagram', URL: portfolioData?.social?.instagram || 'https://www.instagram.com/uday_kiran_30_/' },
     { Platform: 'Email', URL: `mailto:${portfolioData?.contact?.email || 'udaykiranvempati123@gmail.com'}` },
-    { Platform: 'Phone', URL: `tel:${portfolioData?.contact?.phone || '+918019400000'}` },
+    { Platform: 'Phone', URL: `tel:${portfolioData?.contact?.phone || '+91 81858 92753'}` },
   ];
 
   window.__PORTFOLIO_LINKS__ = { pages, sections, socials };

@@ -26,21 +26,21 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 const SKILL_GROUPS = [
     {
         title: 'Frontend & Interactive UI',
-        items: ['React 19', 'Vite', 'JavaScript (ES6+)', 'Tailwind CSS', 'Three.js / WebGL', 'Responsive UI'],
+        items: ['React', 'Three.js / WebGL', 'JavaScript (ES6+)', 'Tailwind CSS', 'Vite', 'Responsive UI'],
     },
     {
-        title: 'Backend, Cloud & DevOps',
-        items: ['Java (OOP / Spring Boot)', 'Firebase (Firestore, Auth)', 'AWS EC2 & Docker', 'Terraform', 'REST APIs', 'SQL'],
+        title: 'Backend, Cloud & AI',
+        items: ['AWS & Terraform', 'Docker Compose', 'Firebase (Firestore, Auth)', 'Java & Spring Boot', 'Prompt Engineering', 'AI Automation'],
     },
     {
         title: 'Design & Leadership',
-        items: ['Figma', 'Canva (Certified)', 'Adobe Tools', 'UI/UX Prototyping', 'Visual Branding', 'Technical Leadership'],
+        items: ['Canva for Work', 'Adobe Tools & Figma', 'Claude Code', 'UI/UX Prototyping', 'Visual Branding', 'EN / TE / KO'],
     },
 ];
 
 const WorldTextPage = () => {
     const { data } = useData() || {};
-    const { resume } = useResume() || {};
+    const { resumeData: resume } = useResume() || {};
 
     const projects = (data?.projects || []).filter((p) => p && p.status !== 'draft');
     const achievements = data?.achievements || [];
@@ -154,7 +154,15 @@ const WorldTextPage = () => {
                             </p>
                             <div className="flex flex-wrap gap-2 pt-2">
                                 <a
-                                    href={data?.contact?.github || 'https://github.com/uday30380'}
+                                    href="https://vemstack.in"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#F1DDB5]/22 bg-[#F1DDB5]/8 px-3.5 py-1.5 text-xs font-medium text-[#F1DDB5] hover:bg-[#F1DDB5]/18"
+                                >
+                                    <ExternalLink size={14} /> VEMSTACK
+                                </a>
+                                <a
+                                    href={data?.contact?.github && data.contact.github !== 'https://github.com/' ? data.contact.github : 'https://github.com/uday30380'}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1.5 rounded-full border border-[#F1DDB5]/22 bg-[#F1DDB5]/8 px-3.5 py-1.5 text-xs font-medium text-[#F1DDB5] hover:bg-[#F1DDB5]/18"
@@ -162,7 +170,7 @@ const WorldTextPage = () => {
                                     <Github size={14} /> GitHub
                                 </a>
                                 <a
-                                    href={data?.contact?.linkedin || 'https://linkedin.com/in/udaykiran-vempati'}
+                                    href={data?.contact?.linkedin && data.contact.linkedin !== 'https://linkedin.com/' ? data.contact.linkedin : 'https://www.linkedin.com/in/udaykiran-vempati'}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1.5 rounded-full border border-[#F1DDB5]/22 bg-[#F1DDB5]/8 px-3.5 py-1.5 text-xs font-medium text-[#F1DDB5] hover:bg-[#F1DDB5]/18"

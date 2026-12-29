@@ -19,19 +19,19 @@ const pages = [
     {
         route: 'honors',
         title: 'Honors & Awards | Uday Kiran Vempati – KL University',
-        description: 'Complete list of professional certifications, hackathon wins, and industry awards earned by Vempati Uday Kiran. Recognized by Canva, hackathon champion, and Amazon App Store publisher.',
+        description: 'Credentials, certifications (Claude Code in Action, Canva for Work, Automation), and honors (Adobe Hackathon Round 2, L\'Oréal Discovery Round, KL University Magazine feature) earned by Vempati Uday Kiran.',
         canonical: 'https://udaykiranportfolio.web.app/honors'
     },
     {
         route: 'blog',
         title: 'Blog & Articles | Vempati Uday Kiran – Tech, Design & Life',
-        description: 'Read the latest blog posts by Vempati Uday Kiran on web development, Java, Firebase, design, entrepreneurship, and his B.Tech journey at KL University.',
+        description: 'Read articles by Vempati Uday Kiran on web engineering, Gemini AI sessions, VEMSTACK, SimpleTasks, and computer science at KL University.',
         canonical: 'https://udaykiranportfolio.web.app/blog'
     },
     {
         route: 'resume',
         title: 'Resume | Uday Kiran Vempati',
-        description: 'View and download the verified professional resume of Uday Kiran Vempati, Computer Science student (CGPA 9.52) and full-stack web developer.',
+        description: 'Verified resume of Vempati Uday Kiran — Google Student Ambassador (Gemini), Founder of VEMSTACK & SimpleTasks, CGPA 9.52, Full-Stack Web Developer (React, Firebase, AWS, Terraform).',
         canonical: 'https://udaykiranportfolio.web.app/resume'
     },
     {

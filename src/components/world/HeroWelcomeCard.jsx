@@ -7,13 +7,13 @@ const HeroWelcomeCard = ({ onExploreWorld, onStartGameMode }) => {
     const { data } = useData() || {};
     const intro =
         data?.hero?.intro ||
-        'CS student & full-stack developer building cloud products, visual brands, and playful digital experiences at KL University.';
+        'B.Tech CSE student at KL University (CGPA 9.52) · Google Student Ambassador (Gemini) · Founder of VEMSTACK & SimpleTasks (400+ users, Amazon Appstore).';
 
     const links = [
         { label: 'Resume', to: '/resume', internal: true },
-        { label: 'GitHub', href: data?.contact?.github || 'https://github.com/uday30380' },
-        { label: 'LinkedIn', href: data?.contact?.linkedin || 'https://linkedin.com/in/udaykiran-vempati' },
-        { label: 'Instagram', href: 'https://www.instagram.com/uday_kiran_30_/' },
+        { label: 'VEMSTACK', href: 'https://vemstack.in' },
+        { label: 'GitHub', href: data?.contact?.github && data.contact.github !== 'https://github.com/' ? data.contact.github : 'https://github.com/uday30380' },
+        { label: 'LinkedIn', href: data?.contact?.linkedin && data.contact.linkedin !== 'https://linkedin.com/' ? data.contact.linkedin : 'https://www.linkedin.com/in/udaykiran-vempati' },
     ];
 
     return (

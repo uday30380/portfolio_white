@@ -6,54 +6,70 @@ import Navbar from '../components/public/Navbar';
 import Footer from '../components/public/Footer';
 import SEO from '../components/public/SEO';
 
-const fallbackList = [
+const linkedinCredentials = [
     {
-        id: 'canva-rec',
-        title: 'Officially Recognized by Canva',
+        id: 'gsa-gemini',
+        title: 'Google Student Ambassador (Gemini)',
+        issuer: 'Google Student Ambassadors (India) · GID 14346',
+        category: 'Leadership',
+        date: 'Nov 2026',
+        description: 'Hosts Gemini product trials (Game On Night) and campus AI sessions at KL University; runs ambassador interviews.'
+    },
+    {
+        id: 'adobe-r2',
+        title: 'Adobe University Hackathon 2026 – Round 2',
+        issuer: 'Adobe',
+        category: 'Engineering',
+        date: '2026',
+        description: 'Cleared Round 1 assessment and advanced to Round 2 (Case Study on Brand Visibility).'
+    },
+    {
+        id: 'loreal-discovery',
+        title: "L'Oréal Sustainability Challenge 2026 – Discovery Round",
+        issuer: "L'Oréal",
+        category: 'Engineering',
+        date: '2026',
+        description: 'Cleared the Sustainability Discovery Round with LoopLine, an IoT & AI SKU-sequencing reduction concept.'
+    },
+    {
+        id: 'claude-code-cert',
+        title: 'Claude Code in Action',
+        issuer: 'Anthropic / Certification',
+        category: 'Engineering',
+        date: '2026',
+        description: 'Verified completion covering agentic engineering workflows and structured developer tooling.'
+    },
+    {
+        id: 'advanced-automation',
+        title: 'Advanced & Essentials Automation Certifications',
+        issuer: 'Automation Certification',
+        category: 'Engineering',
+        date: '2026',
+        description: 'Completed both Essentials Automation Certification and Advanced Automation Certification.'
+    },
+    {
+        id: 'code-red-cert',
+        title: 'Code Red – Crack the Clinical Code',
+        issuer: 'Infection Control of Infection Intelligence',
+        category: 'Engineering',
+        date: '2026',
+        description: 'Certificate of Participation in Code Red competitive problem solving.'
+    },
+    {
+        id: 'canva-for-work',
+        title: 'Canva for Work',
         issuer: 'Canva',
         category: 'Design',
         date: '2025',
-        description: 'Recognized for mastery in visual communications and design leadership.'
+        description: 'Officially certified in brand design systems, visual hierarchy, and studio communication.'
     },
     {
-        id: 'focus-lead',
-        title: 'Provision Wing Lead – Graphic Design',
-        issuer: 'FOCUS Club, KL University',
+        id: 'samyak-appreciation',
+        title: 'Certificate of Appreciation – SAMYAK 2026 Web Chief',
+        issuer: 'KL University',
         category: 'Leadership',
-        date: '2025',
-        description: 'Appointed as student lead heading creative direction and campaign branding.'
-    },
-    {
-        id: 'amazon-pub',
-        title: 'Mobile App Publisher',
-        issuer: 'Amazon App Store',
-        category: 'Engineering',
-        date: '2024',
-        description: 'Published an independent mobile software application on the Amazon App Store.'
-    },
-    {
-        id: 'rpa-admin',
-        title: 'RPA Club Web Administrator & Designer',
-        issuer: 'RPA Club, KL University',
-        category: 'Engineering',
-        date: '2024',
-        description: 'Managed complete digital infrastructure and event branding operations.'
-    },
-    {
-        id: 'canva-essentials',
-        title: 'Canva for Work & Design Essentials',
-        issuer: 'Canva Education',
-        category: 'Design',
-        date: '2024',
-        description: 'Verified certification in digital asset generation and brand design systems.'
-    },
-    {
-        id: 'cid-ap',
-        title: 'Crime Investigation Department Portal Commendation',
-        issuer: 'CID Andhra Pradesh',
-        category: 'Engineering',
-        date: '2023',
-        description: 'Engineered a secure role-based access government portal for resource coordination.'
+        date: 'Nov 2026',
+        description: 'Led the official SAMYAK 2026 fest website (klsamyak.in) as Chief – Website & Drafting.'
     }
 ];
 
@@ -95,7 +111,11 @@ const HonorsPage = () => {
             }))
         ];
 
-        return raw.length >= 4 ? raw : fallbackList;
+        const seen = new Set(raw.map((r) => (r.title || '').toLowerCase().trim()));
+        return [
+            ...raw,
+            ...linkedinCredentials.filter((item) => !seen.has(item.title.toLowerCase().trim())),
+        ];
     }, [data]);
 
     const filtered = useMemo(() => {

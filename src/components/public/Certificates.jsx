@@ -3,42 +3,42 @@ import { useData } from '../../context/DataContext';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Award } from 'lucide-react';
 
-const fallbackHonors = [
+const linkedinHonors = [
     {
-        id: 'canva-rec',
-        title: 'Officially Recognized by Canva',
-        issuer: 'Canva',
-        date: '2025',
+        id: 'gsa-gemini',
+        title: 'Google Student Ambassador (Gemini)',
+        issuer: 'Google Student Ambassadors (India) · GID 14346',
+        date: 'Nov 2026',
     },
     {
-        id: 'focus-lead',
-        title: 'Provision Wing Lead – Graphic Design',
-        issuer: 'FOCUS Club, KL University',
-        date: '2025',
+        id: 'adobe-r2',
+        title: 'Adobe University Hackathon 2026 – Round 2',
+        issuer: 'Adobe',
+        date: '2026',
     },
     {
-        id: 'amazon-pub',
-        title: 'Mobile App Publisher',
-        issuer: 'Amazon App Store',
-        date: '2024',
+        id: 'loreal-discovery',
+        title: "L'Oréal Sustainability Challenge 2026 – Discovery Round",
+        issuer: "L'Oréal",
+        date: '2026',
     },
     {
-        id: 'rpa-admin',
-        title: 'Web Administrator & Designer',
-        issuer: 'RPA Club, KL University',
-        date: '2024',
+        id: 'claude-code-cert',
+        title: 'Claude Code in Action & Automation Certifications',
+        issuer: 'Anthropic / Verified Credentials',
+        date: '2026',
     },
     {
-        id: 'canva-cert',
-        title: 'Canva for Work & Design Essentials',
-        issuer: 'Canva Certification',
-        date: '2024',
+        id: 'simpletasks-mag',
+        title: 'SimpleTasks – KL University 2026 Magazine & Dean Recognition',
+        issuer: 'KL University · Amazon Appstore',
+        date: 'Feb 2026',
     },
     {
-        id: 'merit-cid',
-        title: 'State Portal Recognition',
-        issuer: 'CID Andhra Pradesh',
-        date: '2023',
+        id: 'samyak-appreciation',
+        title: 'Certificate of Appreciation – SAMYAK 2026 Web Chief',
+        issuer: 'KL University · klsamyak.in',
+        date: 'Nov 2026',
     }
 ];
 
@@ -50,23 +50,29 @@ const Certificates = () => {
             id: `honor-${h.id}`,
             title: h.title,
             issuer: h.issuer || h.organization || 'KL University',
-            date: h.date || h.year || '2025'
+            date: h.date || h.year || '2026'
         })),
         ...(data?.certificates || []).map(c => ({
             id: `cert-${c.id}`,
             title: c.title,
             issuer: c.issuer || c.organization || 'Industry Certification',
-            date: c.date || c.year || '2024'
+            date: c.date || c.year || '2026'
         })),
         ...(data?.achievements || []).map(a => ({
             id: `achieve-${a.id}`,
             title: a.title,
             issuer: a.organization || 'Recognition',
-            date: a.date || '2024'
+            date: a.date || '2026'
         }))
     ];
 
-    const displayList = rawList.length >= 4 ? rawList.slice(0, 6) : fallbackHonors;
+    const seenTitles = new Set(rawList.map((r) => (r.title || '').toLowerCase().trim()));
+    const combinedList = [
+        ...rawList,
+        ...linkedinHonors.filter((h) => !seenTitles.has(h.title.toLowerCase().trim())),
+    ];
+
+    const displayList = combinedList.slice(0, 6);
 
     return (
         <section id="honors" className="py-20 md:py-28 bg-[#F7FAFA] border-t border-[#DDE7E5]">
@@ -79,7 +85,7 @@ const Certificates = () => {
                             Honors and certifications
                         </h2>
                         <p className="text-base text-[#4B5F5C]">
-                            Recent awards, official recognitions, and professional credentials.
+                            Recent awards, official recognitions, and verified credentials.
                         </p>
                     </div>
 
@@ -111,7 +117,6 @@ const Certificates = () => {
                                     {item.issuer}
                                 </p>
                             </div>
-
                         </div>
                     ))}
                 </div>

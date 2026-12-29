@@ -74,8 +74,8 @@ const SEO = ({ pageTitle, pageDescription, pageImage, pageUrl, extraSchemas = []
                 : `${BASE_URL}${hero.image.startsWith('/') ? '' : '/'}${hero.image}`;
         }
 
-        const defaultTitle = seoTitle || 'Uday Kiran Vempati | Web Developer & Designer | KL University';
-        const defaultDesc = seoDescription || 'Uday Kiran Vempati – RPA Club Designer, Web Administrator, Provision Wing Lead at KL University. Published on Amazon App Store, recognized by Canva. Java, Firebase, Full Stack Developer.';
+        const defaultTitle = seoTitle || 'Uday Kiran Vempati | Google Student Ambassador · Founder, VEMSTACK · Full-Stack Developer';
+        const defaultDesc = seoDescription || 'Vempati Uday Kiran – Google Student Ambassador (Gemini), Founder of VEMSTACK & SimpleTasks (400+ users, Amazon Appstore), President of APRAMEYA AI Club, Full-Stack Web Developer (React, Firebase, AWS, Terraform) at KL University.';
 
         const currentPath = typeof window !== 'undefined' && window.location.pathname !== '/' ? window.location.pathname : '';
         const finalTitle = pageTitle || defaultTitle;
@@ -117,21 +117,21 @@ const SEO = ({ pageTitle, pageDescription, pageImage, pageUrl, extraSchemas = []
                 url: heroImage,
                 contentUrl: heroImage,
                 name: `${PERSON_NAME} – Professional Photo`,
-                description: `Official portrait photo of ${PERSON_NAME}, RPA Club Designer and Web Administrator at KL University`,
+                description: `Official portrait photo of ${PERSON_NAME}, Google Student Ambassador (Gemini) and Founder of VEMSTACK at KL University`,
                 representativeOfPage: true,
                 inLanguage: 'en-IN',
             },
             jobTitle: [
-                'RPA Club Designer',
-                'Web Administrator',
-                'Provision Wing Lead',
-                'Full Stack Developer',
-                'Graphic Designer',
+                'Google Student Ambassador (Gemini)',
+                'Founder, VEMSTACK',
+                'President, APRAMEYA AI Club',
+                'Full-Stack Web Developer',
+                'Founder, SimpleTasks',
             ],
             worksFor: {
                 '@type': 'Organization',
-                name: 'KL University',
-                url: 'https://www.kluniversity.in',
+                name: 'VEMSTACK',
+                url: 'https://vemstack.in',
             },
             alumniOf: {
                 '@type': 'CollegeOrUniversity',
@@ -141,16 +141,17 @@ const SEO = ({ pageTitle, pageDescription, pageImage, pageUrl, extraSchemas = []
             description: defaultDesc,
             nationality: 'Indian',
             knowsAbout: [
-                'Java Development', 'Firebase', 'Firestore', 'React', 'Full Stack Development',
-                'Graphic Design', 'UI/UX Design', 'Canva', 'Amazon App Store', 'Entrepreneurship',
-                'Web Administration', 'RPA (Robotic Process Automation)'
+                'Prompt Engineering', 'Amazon Web Services (AWS)', 'Terraform', 'React', 'Three.js',
+                'Firebase', 'JavaScript', 'Java', 'Full-Stack Web Development', 'AI Automation',
+                'UI/UX Design', 'Canva'
             ],
             sameAs: [
                 contact?.linkedin,
                 contact?.github,
                 contact?.instagram,
                 contact?.twitter,
-                'https://www.linkedin.com/in/uday-kiran-vempati',
+                'https://www.linkedin.com/in/udaykiran-vempati',
+                'https://vemstack.in',
             ].filter(Boolean),
         };
         setScript('person', personSchema);

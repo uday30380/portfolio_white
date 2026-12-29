@@ -10,9 +10,9 @@ const STORAGE_KEY = 'portfolio_data_backup';
 const initialData = {
     hero: {
         name: "UDAY KIRAN VEMPATI",
-        tagline: "Entrepreneur · Designer · Developer · Digital Innovator",
-        titles: ["Entrepreneur", "App Store Publisher", "Creative Director", "Full Stack Developer", "RPA Club Designer", "Provision Wing Lead"],
-        intro: "I build, brand, and ship products that matter. From publishing apps on the Amazon App Store to leading university clubs and designing for real businesses — I turn ideas into impactful digital realities.",
+        tagline: "Google Student Ambassador (Gemini) · Founder, VEMSTACK · Full-Stack Developer",
+        titles: ["Google Student Ambassador", "Founder, VEMSTACK", "Full-Stack Web Developer", "APRAMEYA Club President", "Founder, SimpleTasks", "Graphic Designer"],
+        intro: "B.Tech CSE student at KL University (CGPA 9.52) who builds things people use — Founder of VEMSTACK & SimpleTasks (400+ users, Amazon Appstore; KL University 2026 Magazine), Google Student Ambassador for Gemini, and President of APRAMEYA AI Club.",
         image: "/uday-portrait.png",
         btnPrimary: "See My Work",
         btnSecondary: "Let's Connect",
@@ -22,45 +22,45 @@ const initialData = {
     lastModified: Date.now(),
     about: {
         subheading: "WHO I AM",
-        heading: "Builder. Creator. Entrepreneur. I make things happen.",
-        text1: "I'm Uday Kiran Vempati — a Computer Science student at KL University and a self-driven entrepreneur who doesn't wait for opportunities; I create them. I've published a mobile app on the Amazon App Store, led design teams at university clubs, and delivered real creative work for businesses — all while pursuing my degree.",
-        text2: "I bridge the gap between technology and creativity. Whether it's architecting a Java backend, designing a visual identity for a brand, or leading a team of designers as Provision Wing Lead — I bring the same relentless drive to everything. I've competed in hackathons, collaborated with businesses like Eswar Gold & Silver, and been officially recognized by Canva for design excellence. My work spans software development, UI/UX, graphic design, branding, and entrepreneurship.",
-        text3: "\"The best way to predict the future is to build it.\" — I live by this. Every project I take on is a bet on myself. I'm not just learning to be a developer — I'm becoming the person who ships products, leads teams, and creates value that lasts.",
+        heading: "Builder. Founder. Ambassador. I ship things people use.",
+        text1: "I'm a B.Tech CSE student at KL University (CGPA 9.52) who builds things people use. I founded SimpleTasks (400+ users on Amazon Appstore, featured in the KL University 2026 Magazine) and VEMSTACK (vemstack.in), and built klfocus.in (React, Three.js, Firebase) and klsamyak.in.",
+        text2: "As a Google Student Ambassador for Gemini (GID 14346), I run hands-on campus AI sessions like Game On Night where students build concepts and posters with Gemini and Nano Banana. I also lead the 23-member APRAMEYA AI Club as President, intern as a Full-Stack Developer at Lovmi Private Limited, and partner with Internshala.",
+        text3: "\"The best way to predict the future is to build it.\" — My design side runs alongside the code: graphic designer for FOCUS KL University, Chief – Website & Drafting for SAMYAK 2026, Junior Graphic Designer at Abhi Entertainment Studio, and Canva-certified.",
         image: "/uday-portrait.png",
         stats: [
-            { label: "Experience", value: "2+ Years" },
+            { label: "CGPA", value: "9.52 / 10" },
             { label: "Projects", value: "10+" },
-            { label: "Hackathons", value: "5+" },
-            { label: "Apps Published", value: "1+" }
+            { label: "SimpleTasks Users", value: "400+" },
+            { label: "Club Members Led", value: "23+" }
         ]
     },
     skills: [
         {
             id: 1,
-            skill: 'Java Development',
-            percentage: 90,
-            description: "Deep expertise in Java — OOP, multithreading, design patterns, Swing UI, and building production-ready desktop applications from the ground up.",
+            skill: 'Prompt Engineering & AI Automation',
+            percentage: 95,
+            description: "Hands-on Gemini trials & AI workshops (Game On Night with Nano Banana), Claude Code workflows, and MSME AI automation systems at VEMSTACK.",
             iconName: 'Code'
         },
         {
             id: 2,
-            skill: 'Database Management',
-            percentage: 85,
-            description: "Proficient in SQL, schema design, relational modeling, and integrating databases into real-world applications for scalable data handling.",
+            skill: 'AWS, Terraform & Cloud DevOps',
+            percentage: 88,
+            description: "Provisioning production AWS EC2 infrastructure with Terraform, Docker Compose microservices, Spring Boot, Eureka, API Gateway, JWT & Firebase.",
             iconName: 'Database'
         },
         {
             id: 3,
-            skill: 'Creative Design & Branding',
+            skill: 'Canva for Work & Creative Direction',
             percentage: 100,
-            description: "Expert-level visual designer — posters, brand identities, thumbnails, social media creatives, and cinematic aesthetics using Canva and professional tools. Recognized by Canva officially.",
+            description: "Canva-certified visual designer delivering posters, UI/UX, and studio brand identities across FOCUS KL University, Abhi Entertainment, and VEMSTACK.",
             iconName: 'PenTool'
         },
         {
             id: 4,
-            skill: 'Full Stack Web (React & Firebase)',
-            percentage: 92,
-            description: "Building responsive, modern, production web applications with React, Tailwind CSS, Firebase Firestore, Authentication, and Cloud Functions.",
+            skill: 'Full-Stack Web (React, Three.js, Firebase)',
+            percentage: 94,
+            description: "Built klfocus.in, klsamyak.in, simpletasks.online, and full-stack internships at Lovmi Private Limited & Rubicorn Technologies.",
             iconName: 'Layout'
         }
     ],
@@ -518,66 +518,67 @@ const initialData = {
     achievements: [
         {
             id: 1,
-            title: "Entrepreneur & Amazon App Store Publisher",
-            organization: "Amazon App Store",
-            date: "2025",
-            description: "Conceptualized, developed, and independently published a mobile application on the Amazon App Store — handling everything from ideation and coding to deployment and distribution. A rare achievement for a sophomore student."
+            title: "Google Student Ambassador (Gemini) · GID 14346",
+            organization: "Google Student Ambassadors (India)",
+            date: "Nov 2026 – Present",
+            description: "Hosting Gemini product trials ('Game On Night' with Gemini & Nano Banana) and campus AI sessions at KL University, plus running ambassador interviews."
         },
         {
             id: 2,
-            title: "RPA Club Designer & Web Administrator",
-            organization: "RPA Club, KL University",
-            date: "2025 – Present",
-            description: "Leading all visual design operations and managing the complete web infrastructure for the RPA Club. Responsible for brand identity, digital campaigns, and ensuring a seamless online presence that represents the club's mission."
+            title: "Founder, SimpleTasks · KL University 2026 Magazine Feature",
+            organization: "Amazon Appstore · KL University Dean of Academics",
+            date: "Feb 2026",
+            description: "Built and scaled SimpleTasks to 400+ users on the Amazon Appstore (simpletasks.online) with admin analytics & daily engagement pipeline; featured in the KL University 2026 Magazine and recognised by the Dean of Academics."
         },
         {
             id: 3,
-            title: "Provision Wing Lead – Graphic Design",
-            organization: "FOCUS Club, CSE Dept.",
-            date: "September 2025",
-            description: "Appointed as Provision Wing Lead for graphic design — the youngest person in this leadership role. Overseeing large-scale design campaigns, mentoring a team of creative designers, and driving the club's visual communication strategy."
+            title: "Founder – VEMSTACK MSME Digital Studio",
+            organization: "VEMSTACK (vemstack.in)",
+            date: "Nov 2026 – Present",
+            description: "MSME-registered studio building production websites, web apps, UI/UX, graphic design and AI automation systems for businesses."
         },
         {
             id: 4,
-            title: "Officially Recognized by Canva",
-            organization: "Canva",
-            date: "2025",
-            description: "Received official recognition from Canva for outstanding design contributions and creative excellence. Earned Canva Essentials and Canva for Work certifications — proof of mastery in professional-grade digital design."
+            title: "Adobe University Hackathon 2026 – Round 2",
+            organization: "Adobe",
+            date: "2026",
+            description: "Cleared Round 1 assessment and advanced to Round 2 (Case Study on Brand Visibility)."
         },
         {
             id: 5,
-            title: "Brand Designer – Vempati Creations",
-            organization: "ESWAR GOLD AND SILVER",
-            date: "November 2025",
-            description: "Delivered high-impact creative work for a real business client through Vempati Creations — designing cover song posters with cinematic aesthetics, bold typography, and distinct visual branding. Earned a glowing client testimonial."
+            title: "L'Oréal Sustainability Challenge 2026 – Discovery Round",
+            organization: "L'Oréal",
+            date: "2026",
+            description: "Cleared the Sustainability Discovery Round with LoopLine, an IoT & AI SKU-sequencing concept to reduce industrial changeover losses."
         },
         {
             id: 6,
-            title: "Hackathon Competitor & Innovator",
-            organization: "Multiple Tech Events",
-            date: "2023 – Present",
-            description: "Actively participated in 5+ hackathons and technical events, consistently delivering innovative solutions under pressure. Each event sharpened problem-solving skills, teamwork, and the ability to ship fast without sacrificing quality."
+            title: "Chief – Website & Drafting, SAMYAK 2026 & President, APRAMEYA",
+            organization: "KL University",
+            date: "2026 – Present",
+            description: "Led klsamyak.in earning a Certificate of Appreciation, built klfocus.in & rpa-club.web.app, and lead the 23-member APRAMEYA AI & Autonomous Systems Club."
         }
     ],
     settings: {
-        seoTitle: "Uday Kiran Vempati | Entrepreneur · Designer · Developer | KL University",
-        seoDescription: "Official portfolio of Uday Kiran Vempati — entrepreneur, Amazon App Store publisher, creative director, full stack developer, and design leader at KL University. Recognized by Canva."
+        seoTitle: "Uday Kiran Vempati | Google Student Ambassador · Founder, VEMSTACK · Full-Stack Developer",
+        seoDescription: "Official portfolio of Vempati Uday Kiran — Google Student Ambassador (Gemini), Founder of VEMSTACK & SimpleTasks (400+ users, Amazon Appstore), President of APRAMEYA Club, Full-Stack Developer at KL University."
     },
     contact: {
         phone: "+91 81858 92753",
         email: "udaykiranvempati123@gmail.com",
-        instagram: "@udaykiranvempati",
-        creations: "@designedbyudaykiran",
-        github: "https://github.com/",
-        linkedin: "https://linkedin.com/"
+        instagram: "@uday_kiran_30_",
+        creations: "vemstack.in",
+        github: "https://github.com/uday30380",
+        linkedin: "https://www.linkedin.com/in/udaykiran-vempati"
     },
     footer: {
-        tagline: "Entrepreneur & Creative Director building next-gen digital products that leave a mark.",
+        tagline: "Google Student Ambassador & Founder of VEMSTACK building full-stack web products and AI experiences.",
         copyright: `© ${new Date().getFullYear()} Uday Kiran Vempati. All rights reserved.`,
         links: [
-            { name: 'Instagram', url: 'https://instagram.com/udaykiranvempati' },
-            { name: 'LinkedIn', url: 'https://linkedin.com/in/udaykiranvempati' },
-            { name: 'GitHub', url: 'https://github.com/udaykiranvempati' }
+            { name: 'LinkedIn', url: 'https://www.linkedin.com/in/udaykiran-vempati' },
+            { name: 'GitHub', url: 'https://github.com/uday30380' },
+            { name: 'VEMSTACK', url: 'https://vemstack.in' },
+            { name: 'Instagram', url: 'https://www.instagram.com/uday_kiran_30_/' }
         ]
     },
     resume: {

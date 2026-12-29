@@ -3,31 +3,32 @@ import { useData } from '../../context/DataContext';
 
 const timeline = [
     {
-        year: 'Year 4 \u00b7 2025\u20132026',
-        title: 'Full-stack engineering & graduation',
-        desc: 'Architecting modern cloud-connected web applications and production systems. Preparing for full-time engineering and product roles.'
+        year: 'Nov 2026 – Present',
+        title: 'Google Student Ambassador, VEMSTACK Founder & Full-Stack Intern',
+        desc: 'Hosting Gemini AI sessions ("Game On Night") at KL University (GID 14346), running MSME web & AI studio VEMSTACK (vemstack.in), interning as Full-Stack Developer at Lovmi Private Limited, and leading APRAMEYA AI Club as President.'
     },
     {
-        year: 'Year 3 \u00b7 2024\u20132025',
-        title: 'Design leadership & client work',
-        desc: 'Appointed Provision Wing Lead for graphic design at FOCUS Club. Delivered brand identity systems for Eswar Gold & Silver and recognized by Canva for design excellence.'
+        year: 'Jun – Nov 2026',
+        title: 'SAMYAK 2026 Web Chief, klfocus.in & Rubicorn Engineering Intern',
+        desc: 'Led the official SAMYAK 2026 fest site (klsamyak.in) earning a Certificate of Appreciation, built klfocus.in (React, Three.js, Firebase), interned at Rubicorn Technologies Pvt Ltd, and cleared rounds in Adobe & L\'Oréal 2026 challenges.'
     },
     {
-        year: 'Year 2 \u00b7 2023\u20132024',
-        title: 'App publishing & web administration',
-        desc: 'Independently designed, built, and published an app on the Amazon App Store. Joined the RPA Club at KL University as Web Administrator and Lead Designer.'
+        year: 'Sep 2025 – May 2026',
+        title: 'Founder of SimpleTasks & Design Leadership',
+        desc: 'Built and published SimpleTasks (400+ users on Amazon Appstore), featured in the KL University 2026 Magazine and recognised by the Dean of Academics (Feb 2026). Graphic Designer at FOCUS KL University & Abhi Entertainment Studio.'
     },
     {
-        year: 'Year 1 \u00b7 2022\u20132023',
-        title: 'Foundations & hackathons',
-        desc: 'Started B.Tech in Computer Science at KL University. Focused on Java, data structures, multithreading, and participated in university-wide hackathons.'
+        year: '2024 – 2025',
+        title: 'B.Tech CSE Foundations & RPA Tech Club',
+        desc: 'Entered B.Tech Computer Science at KL University (CGPA 9.52) after Narayana Junior College. Served as Graphic Designer & Web Administrator for RPA Tech Club building rpa-club.web.app.'
     }
 ];
 
 const About = () => {
     const { data } = useData() || {};
-    const bioText = data?.about?.text1 ||
-        "I'm a Computer Science student at KL University focused on full-stack software development and digital product design. Over the last four years, I've combined engineering with creative leadership: publishing a mobile app, building web products, and directing visual communications for student clubs and clients.";
+    const bioText =
+        data?.about?.text1 ||
+        "I'm a B.Tech CSE student at KL University (CGPA 9.52) who builds things people use. From founding SimpleTasks (400+ users on Amazon Appstore, featured in the KL University 2026 Magazine) and VEMSTACK studio to building klfocus.in and klsamyak.in, I ship practical web products at pace.";
 
     return (
         <section id="about" className="py-24 md:py-32 bg-[#F7FAFA] border-t border-[#DDE7E5]">
@@ -43,14 +44,14 @@ const About = () => {
                             {bioText}
                         </p>
                         <p className="text-base text-[#4B5F5C] leading-relaxed">
-                            I enjoy working where engineering rigor meets thoughtful user experience. My goal is simple: build software that solves actual problems and feels intuitive from the very first click.
+                            As Google Student Ambassador for Gemini, President of APRAMEYA AI Club, and a full-stack developer intern, I love bridging engineering, cloud infrastructure (AWS, Terraform, Firebase), and Canva-certified visual design — open to Web Developer internships.
                         </p>
                     </div>
 
-                    {/* Right Column: 4-Year Timeline */}
+                    {/* Right Column: Journey Timeline */}
                     <div className="md:col-span-7 rounded-2xl border border-[#DDE7E5] bg-white p-6 shadow-[0_12px_32px_rgba(16,42,40,0.04)] sm:p-8">
                         <h3 className="text-xl font-semibold text-[#102A28] mb-7">
-                            4 years at KL University
+                            Journey at KL University (2024–2028)
                         </h3>
 
                         <div className="relative pl-6 border-l border-[#DDE7E5] space-y-8">

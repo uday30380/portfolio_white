@@ -9,7 +9,7 @@ import ResumeSheet from '../public/ResumeSheet';
 import { downloadResumePdf, previewResumePdfInTab } from '../../utils/resumePdfGenerator';
 
 const AdminResumeEditor = () => {
-    const { resumeData, saveResume } = useResume();
+    const { resumeData, saveResume, resetResume } = useResume();
     const [formData, setFormData] = useState(resumeData);
     const [activeSection, setActiveSection] = useState('header');
     const [saving, setSaving] = useState(false);
@@ -48,6 +48,16 @@ const AdminResumeEditor = () => {
     const handleDiscard = () => {
         if (window.confirm("Discard all unsaved changes and reload saved resume?")) {
             setFormData(resumeData);
+        }
+    };
+
+    const handleLoadProfileSeed = async () => {
+        if (!window.confirm("Load latest December 2026 LinkedIn Profile data into the live resume & save to Firestore?")) return;
+        setSaving(true);
+        try {
+            await resetResume();
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -215,6 +225,16 @@ const AdminResumeEditor = () => {
                             <span>Discard</span>
                         </button>
                     )}
+
+                    <button
+                        type="button"
+                        onClick={handleLoadProfileSeed}
+                        disabled={saving}
+                        className="btn-secondary !h-9 !px-3 text-xs inline-flex items-center gap-1.5"
+                    >
+                        <RotateCcw size={14} />
+                        <span>Sync LinkedIn Seed</span>
+                    </button>
 
                     <button
                         type="button"

@@ -9,17 +9,21 @@ const Footer = () => {
     const socialLinks = [
         {
             name: 'LinkedIn',
-            url: data?.contact?.linkedin || 'https://www.linkedin.com/in/uday-kiran-vempati-9a9972288/',
+            url: data?.contact?.linkedin && data.contact.linkedin !== 'https://linkedin.com/'
+                ? data.contact.linkedin
+                : 'https://www.linkedin.com/in/udaykiran-vempati',
             icon: Linkedin
         },
         {
             name: 'GitHub',
-            url: data?.contact?.github || 'https://github.com/uday30380',
+            url: data?.contact?.github && data.contact.github !== 'https://github.com/'
+                ? data.contact.github
+                : 'https://github.com/uday30380',
             icon: Github
         },
         {
             name: 'Instagram',
-            url: data?.contact?.instagram || 'https://www.instagram.com/uday_kiran_30_/',
+            url: 'https://www.instagram.com/uday_kiran_30_/',
             icon: Instagram
         },
         {
@@ -38,7 +42,7 @@ const Footer = () => {
                         Uday Kiran Vempati
                     </div>
                     <p className="text-sm text-[#4B5F5C] mt-0.5">
-                        Full-stack developer and designer
+                        Full-stack developer · Founder, <a href="https://vemstack.in" target="_blank" rel="noopener noreferrer" className="text-[#0F766E] hover:underline">VEMSTACK</a>
                     </p>
                 </div>
 

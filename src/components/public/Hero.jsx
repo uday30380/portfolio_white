@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowDownRight, ArrowUpRight, Github, Instagram, Linkedin, Youtube } from 'lucide-react';
 
 const socialLinks = [
-    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/uday-kiran-vempati-9a9972288/', icon: Linkedin },
+    { name: 'LinkedIn', url: 'https://www.linkedin.com/in/udaykiran-vempati', icon: Linkedin },
     { name: 'GitHub', url: 'https://github.com/uday30380', icon: Github },
     { name: 'Instagram', url: 'https://www.instagram.com/uday_kiran_30_/', icon: Instagram },
     { name: 'YouTube', url: 'https://youtube.com', icon: Youtube }
@@ -14,17 +14,17 @@ const Hero = () => (
             <div className="order-2 animate-fade-in lg:order-1">
                 <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#DDE7E5] bg-white px-4 py-2 text-xs font-semibold tracking-wide text-[#4B5F5C] shadow-sm">
                     <span className="h-2 w-2 rounded-full bg-[#0F766E]" aria-hidden="true" />
-                    COMPUTER SCIENCE · KL UNIVERSITY
+                    GOOGLE STUDENT AMBASSADOR · CSE @ KL UNIVERSITY
                 </div>
 
                 <p className="mb-3 text-base font-semibold text-[#0F766E] sm:text-lg">
-                    Full stack developer and designer
+                    Full-stack web developer · Founder, VEMSTACK & SimpleTasks
                 </p>
                 <h1 className="mb-6 max-w-[680px] text-5xl font-semibold leading-[1.02] tracking-[-0.055em] text-[#102A28] sm:text-6xl lg:text-7xl">
                     I build digital products with care.
                 </h1>
                 <p className="mb-8 max-w-[560px] text-base leading-8 text-[#4B5F5C] sm:text-lg">
-                    I bring software engineering and visual design together to make useful web products that feel clear from the first click.
+                    B.Tech CSE student at KL University (CGPA 9.52) shipping full-stack apps with React, Firebase & AWS, leading APRAMEYA AI Club, and running Gemini sessions on campus.
                 </p>
 
                 <div className="mb-8 flex flex-wrap items-center gap-3">
@@ -70,7 +70,7 @@ const Hero = () => (
                     </div>
                     <div className="absolute -bottom-5 left-4 rounded-2xl border border-[#DDE7E5] bg-white px-5 py-4 shadow-[0_16px_40px_rgba(16,42,40,0.10)] sm:left-8">
                         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8A9B98]">Focus</p>
-                        <p className="mt-1 text-sm font-semibold text-[#102A28]">Engineering · design · product</p>
+                        <p className="mt-1 text-sm font-semibold text-[#102A28]">React · Firebase · AWS · Design</p>
                     </div>
                 </div>
             </div>
